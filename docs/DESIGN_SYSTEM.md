@@ -1,0 +1,14 @@
+# Design system
+
+| Token | Color |
+| --- | --- |
+| Blush Pink | #FFF0F6 |
+| Soft Pink | #FBCFE8 |
+| Rose Pink | #EC4899 |
+| Deep Rose | #BE185D |
+| Royal Plum | #581C87 |
+| Dark Plum | #180C24 |
+
+Use theme-relative semantic tokens from frontend/src/styles/global.css. Light mode uses blush surfaces with plum text. Dark mode uses plum surfaces with blush text and high-contrast pink accents. Rose Pink is available for decorative emphasis. Use real text and accessible names for status, never color alone.
+
+The welcome screen uses a shield/lock mark, subtle gradients, translucent panels, a keyboard-operable theme toggle and live connection feedback. Use reusable shadcn-style primitives. As workflows are implemented, add responsive navigation, spacing rules, skeletons, empty/error/success states, keyboard-safe dialogs, toasts and data-backed charts. Respect reduced motion and verify focus and text contrast in both themes.

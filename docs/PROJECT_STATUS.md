@@ -1,0 +1,155 @@
+# Phase 02.6 status
+
+## Hardening and verification
+
+| Check | Result |
+| --- | --- |
+| Secrets | The Windows owner, SYSTEM and Administrators are the only principals on the protected .env and .env.migration DACLs. BUILTIN Users and inherited entries were removed. The restricted sandbox identity cannot read the files. |
+| Credential separation | .env contains the runtime database URL. Migration and seed commands read .env.migration. Developer launchers remove any inherited migration URL. The same local owner can still read both files. |
+| Native storage | The sandbox-owned workspace storage was empty. The Windows owner's private LocalAppData LifeVault storage is now configured. The legacy empty directory was left untouched. Real document encryption remains planned. |
+| PostgreSQL network | Reviewed the Windows service data directory, actual configuration, SCRAM authentication rules, active TCP snapshot and Windows firewall profiles. With explicit approval, backed up postgresql.conf, set only listen_addresses to localhost and restarted PostgreSQL 19. TCP 5432 was observed listening on 127.0.0.1 only. HBA and firewall settings were not edited. |
+| PostgreSQL and migrations | Permanent connectivity and role restrictions passed. The 64 application tables and Alembic metadata table remain at 20261211_01. Alembic found no new upgrade operations. |
+| Backend regression | Permanent run: 15 passed, 18 disposable-only tests skipped by design. Disposable run: all 33 passed, including the 18 schema tests. Downgrade and re-upgrade ran only in the isolated database. |
+| Frontend regression | TypeScript, ESLint, production build and both Edge tests passed on the isolated browser rerun. The first browser run timed out in one test while a dev-server launch overlapped it. The existing Zod build warnings remain. |
+| Live verification | Frontend and health returned HTTP 200. Readiness returned HTTP 200 with permanent PostgreSQL and private storage up after the restart. Private object and credential file paths returned denial responses. |
+| Git and secrets | Reviewed the baseline files and built assets for credential material; protected files, private data, dumps and local outputs are excluded. Local baseline subject: chore: establish verified LifeVault Phase 02.6 baseline. No remote or push. |
+
+The Windows service backup is in the protected LifeVault backup directory under LocalAppData. The active file differs from the backup only in the one approved listener setting. Direct PostgreSQL and application startup verification use the Windows workspace owner identity. Phase 03 remains pending.
+
+---
+
+# Phase 02.5 verification history
+
+Permanent database activation verified on Windows PostgreSQL 19.0 at 127.0.0.1:5432.
+
+| Check | Result |
+| --- | --- |
+| Database and migration | Dedicated lifevault database/schema. Alembic 20261211_01 is head. Alembic check found no new upgrade operations. The 64 application tables and separate alembic_version table match the expected inventory. |
+| Permissions | lifevault_migrator owns the schema and 65 tables. Both login roles are restricted and separate. Runtime table grants verified across all 65 tables, including read-only reference data, append-only event tables, and no rights on migration/scheduler state. Runtime cannot create in the schema or database, create temporary tables, or assume the migrator role. |
+| Seeds | Twice-run seed produced the same 33 rows across seven reference tables, including unchanged IDs. |
+| Live native app | Existing development scripts started frontend and backend. HTTP frontend 200, health 200, readiness 200 with postgresql and storage both up. PowerShell PostgreSQL connectivity and health scripts passed. |
+| Tests | Backend 14 passed, 18 skipped by the disposable-database guard. The live permanent database test was enabled. Existing Phase 02 isolated test results remain recorded below. Frontend TypeScript, ESLint, production build and two Edge browser tests passed. |
+| Git | main has no first commit, index is empty, no remotes are configured. Git ignore and baseline source secret-pattern checks passed. Proposed first commit: chore: establish verified LifeVault Phase 02.5 baseline. No files staged and no commit or push performed. |
+
+## Security follow-ups
+
+- Both URLs are in the ignored root .env. Windows ACL inspection found inherited Modify access for BUILTIN Users. File ACL hardening requires explicit approval and remains pending.
+- PostgreSQL reports listen_addresses = '*' and SSL off. LifeVault verified using IPv4 loopback. A local-only installation should bind to localhost after the owner confirms other clients do not need non-loopback access. Server configuration and firewall settings were not changed.
+- Existing Zod production build annotation warnings remain. No destructive tests were run against permanent data, and Phase 03 was not started.
+
+---
+
+# Phase 02 verification history
+
+## Delivered
+
+- 63 SQLAlchemy domain/reference models and the APScheduler internal table. Initial revision `20261211_01` creates the 64 tables and a separate Alembic revision-tracking table.
+- 133 foreign keys, 151 check constraints, 94 unique constraints and 104 explicit indexes, including partial and unique indexes. Model inventory, full ERD, sensitivity classification and retention policy are documented.
+- Restricted application and migration identities, idempotent system reference seeds, transaction scope and owner-scoped repository foundations. No database DDL is called during API startup.
+- No frontend routes or visual changes. The application still exposes the welcome screen and system probes.
+
+## Verified
+
+| Check | Actual result |
+| --- | --- |
+| Workspace | Windows 11 build 26300 with Python 3.14.7, Node 24.21.0 and npm 11.19.0. RAM 7.83 GiB total / 0.85 GiB available at inspection. Disk 324.8 GiB free. Git CLI absent. Existing dependency check passed. |
+| Disposable PostgreSQL | Native PostgreSQL 17.12, loopback only. Separate restricted application and migration roles created in the isolated cluster. Special characters in generated test credentials accepted through URL encoding. |
+| Migrations | Empty upgrade to `20261211_01`, schema drift check, duplicate seed run, disposable downgrade to base, re-upgrade and final drift check passed. |
+| Backend | 32 tests passed against actual disposable PostgreSQL. Coverage includes constraints, monetary precision, UTC, permission denial, ownership, rollback and a concurrent one-use link reservation. |
+| Live HTTP | Liveness returned 200. Readiness returned 200 with both dependencies available, 503 after PostgreSQL was stopped and 200 after restart. |
+| Frontend | Strict TypeScript, ESLint and the existing Vite production build passed. Both Edge browser tests passed. Existing upstream Zod annotation warnings remain. |
+| Secret exclusions | Existing Git ignore rules protect .env and local test artifacts. Tracked-state and source secret-pattern checks passed. |
+
+## Blocked and pending
+
+- The permanent PostgreSQL 19 Windows service accepts connections on loopback port 5432. Administrative login requires its password. Both local database URLs are unset. No permanent role, database, service or client was modified. [Local provisioning and credential prompts](MIGRATION_GUIDE.md)
+- Authentication flows, actual encryption, document uploads, OCR, reminder delivery, scheduler execution, authorization APIs, analytics and dashboard pages remain planned. Longer folder-cycle checks, payment reconciliation, consent and access policies require the owning application services.
+
+The code and isolated verification acceptance criteria are met. Permanent development connectivity remains blocked as reported above.
+
+---
+
+# Phase 01.5 verification history
+
+## Implemented
+
+- Native development defaults to PostgreSQL, private filesystem storage and the existing React/FastAPI application.
+- Local storage uses generated UUIDs. The storage adapter accepts synthetic opaque bytes and is outside the public frontend.
+- Native readiness probes PostgreSQL and performs a real local write/read/delete check. Liveness remains available when readiness fails.
+- APScheduler 3.11.3 is installed with a PostgreSQL job-store factory. Dedicated scheduler startup, durable job tracking, business execution and migrations belong to later phases.
+- PowerShell scripts cover setup, single and combined startup, PostgreSQL checks, tests and health. Optional Compose, Redis, Celery and MinIO wiring is preserved in the deployment profile.
+
+## Verified environment and dependency compatibility
+
+Windows 11 build 26300, Python 3.14.7, Node 24.21.0 and npm 11.19.0 were available. Available RAM at inspection was 0.64 GiB of 7.83 GiB. The C drive had about 325 GiB free. Ports 5173, 8000 and 5432 could bind at inspection. Git CLI was absent and the existing Git repository is intact. No PostgreSQL service was detected initially. At final inspection, the PostgreSQL 19.0 Windows service was running and accepting connections on 127.0.0.1:5432. The agent did not install or modify that Windows service.
+
+The native dependency installation and pip check passed with Python 3.14.7. Windows wheel metadata showed compatible distributions for APScheduler, OpenCV, pandas, Pillow, PyMuPDF and the PaddleOCR wrapper. The checked PaddlePaddle PyPI release did not provide a compatible Windows Python 3.14 wheel. Keep Python 3.12 as a side-by-side option if needed and recheck the framework's official installation matrix when OCR begins.
+
+## Tests
+
+| Check | Actual result |
+| --- | --- |
+| Backend | 14 tests passed with PostgreSQL integration enabled on a checksum-verified portable PostgreSQL 17.12 instance. |
+| PostgreSQL privileges | Dedicated lifevault database and non-superuser role provisioned in the disposable cluster. SQLAlchemy SELECT 1, role restrictions, schema usage, and actual denied CREATE verified. |
+| Live HTTP | Health 200 and readiness 200 with PostgreSQL and storage up. Readiness returned 503 with PostgreSQL down and storage up after the temporary cluster stopped. Liveness stayed 200. |
+| Local storage | Synthetic write, read, byte comparison, delete, traversal/hardlink rejection and private-directory readiness passed. |
+| Frontend | TypeScript, ESLint and production build passed. Two Edge browser tests passed against the production bundle and the native FastAPI service. |
+| PowerShell | Seven scripts parsed. Setup ran twice and preserved .env. Combined startup served both ports and shut both down. PostgreSQL and health scripts passed on the portable cluster. |
+| Secret handling | Git ignore and tracked-state checks passed. Disposable database credentials stayed in ignored configuration and were removed after the test. |
+| Optional Compose | Compose schema, host-port boundary and explicit deployment profile passed static checks. |
+
+## Pending and known limitations
+
+- The permanent PostgreSQL 19 service requires its administrator password for provisioning and the root .env still has no application DATABASE_URL. Use the existing service and provision the application role/database via the [native setup guide](DEVELOPMENT_SETUP.md). No OS-level installation was performed. The service is listening on 0.0.0.0:5432. For a local-only service, the owner should review its existing clients and configure a loopback listener as described in the setup guide.
+- Docker CLI and deployed Compose containers remain outside the native verification run. The optional Compose schema and deployment isolation passed.
+- Storage preparation and native runtime should use the same Windows identity. Tests running under a separate Windows security token used temporary storage owned by that runner. Existing Zod build annotation warnings remain.
+- Authentication, business schema, encryption, real documents, OCR and business job workflows remain planned. See the [roadmap](DEVELOPMENT_ROADMAP.md).
+
+The Docker-free code transition is complete and verified against native PostgreSQL. Permanent local database provisioning remains gated on authenticated access to the existing Windows service.
+
+---
+
+# Phase 01 verification history
+
+## Implemented
+
+- React/Vite welcome screen, reusable shadcn-style button, theme persistence, reduced-motion support and live API connection feedback.
+- FastAPI liveness and readiness, OpenAPI, structured logs, request IDs, safe errors, response headers and restricted development CORS.
+- Windows PowerShell scripts, modular source tree, CI workflow and development Compose definitions.
+- Local Git repository on main. The index is empty and there are no remotes.
+
+## Tested
+
+| Check | Result |
+| --- | --- |
+| Windows environment | Windows NT 10.0.26300.0, Node 24.21.0, npm 11.19.0, Python 3.14.7 |
+| Dependencies | npm installation and npm ls completed. Python requirement pins and pip check passed. |
+| Frontend | Strict TypeScript and ESLint passed. Prettier formatted source. Production bundle completed with 485.23 kB minified JavaScript and 157.08 kB gzipped. |
+| Browser integration | Two headless Edge tests passed against the production bundle and live FastAPI. Tests verified the connected state, persisted theme, failed request feedback and recovery via retry. |
+| Backend tests | 8 passed, including 503 for unavailable configured or production-required dependencies. |
+| Live API | Health, standalone readiness and Swagger returned HTTP 200. Readiness reported PostgreSQL, Redis and storage as unconfigured in standalone mode. |
+| Developer tooling | Five PowerShell scripts parsed. The health script passed against the live service. |
+| Git and structure | Required source layout, 14 representative ignore rules, empty index and source secret-pattern check passed. |
+| Compose | YAML passed the Compose Specification schema. Dockerfile references resolved, and only the frontend publishes a loopback port. |
+
+Installed core frontend versions are React 19.3.1, TypeScript 5.9.3, Vite 7.3.8, Tailwind CSS 4.3.5, Framer Motion 12.43.0, Lucide React 0.562.0, React Router 7.18.7, TanStack Query 5.108.7, Zustand 5.1.0, React Hook Form 7.93.0, Zod 4.6.7, Recharts 3.11.3, ESLint 10.16.0, Prettier 3.10.2 and Playwright 1.66.0. shadcn/ui is configured with its local component source. See [the npm lockfile](../frontend/package-lock.json).
+
+Installed Python versions are FastAPI 0.167.0, Uvicorn 0.56.0, SQLAlchemy 2.0.59, Alembic 1.20.1, Pydantic 2.14.4, Pydantic Settings 2.16.4, Cryptography 49.0.0, Argon2-cffi 25.1.0, PyJWT 2.15.1, PyOTP 2.12.5, Psycopg 3.3.10, redis-py 7.4.1, boto3 1.44.23, Celery 5.7.0 and Pytest 9.2.0. Celery Beat is included with Celery and scheduled jobs are planned. See [runtime requirements](../backend/requirements.txt) and [test requirements](../backend/requirements-dev.txt).
+
+## Pending
+
+- Authentication, user management, database business models and migration history, document encryption, OCR, financial and asset tracking, reminders, notifications, calendar, analytics, family access, backup, monitoring and admin are planned. See the [roadmap](DEVELOPMENT_ROADMAP.md) for dependencies and release criteria.
+
+## Blocked
+
+- Docker engine and CLI, Compose CLI, and a native PostgreSQL service were unavailable. Container startup, Compose CLI validation and readiness with live PostgreSQL, Redis and MinIO require a Docker host.
+- Python 3.12 is unavailable locally. The Dockerfile and CI target it and installed direct dependency metadata permits it.
+
+## Known issues
+
+- Git for Windows CLI is absent. Git initialization and ignore checks used workspace-local Dulwich 1.2.22.
+- Rollup reports two Zod dependency comment-annotation warnings. The build and browser tests passed.
+- The Windows execution sandbox prevents esbuild from reading a parent directory during bundling. The production build succeeded with permission to run outside that sandbox.
+- MinIO Community Edition upstream is archived. The development image builds a pinned release from upstream source and its runtime remains unverified here. [Upstream MinIO release](https://github.com/minio/minio/releases/tag/RELEASE.2025-10-15T17-29-55Z)
+
+Local Phase 01 acceptance is met. Compose runtime verification remains pending on a Docker-capable host.

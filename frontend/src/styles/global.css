@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --blush: #fff0f6;
+  --soft-pink: #fbcfe8;
+  --rose: #ec4899;
+  --deep-rose: #be185d;
+  --royal-plum: #581c87;
+  --dark-plum: #180c24;
+  --background: var(--blush);
+  --foreground: var(--dark-plum);
+  --primary: var(--deep-rose);
+  --primary-foreground: white;
+  --accent: #fae3f3;
+  --card: #ffffffb5;
+  --border: #a866925e;
+  --ring: var(--deep-rose);
+  --muted-ink: #66465e;
+  --disconnected: #9b1749;
+  --connected: #225e49;
+  --glow-pink: #f8abd9a1;
+  --glow-lavender: #d1b8ff9c;
+  --shadow: 0 25px 90px #63185520;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: var(--dark-plum);
+  --foreground: #fff0f6;
+  --primary: #f49dc8;
+  --primary-foreground: #321332;
+  --accent: #482447;
+  --card: #2d163dc4;
+  --border: #eaa6d154;
+  --ring: #f9a8d4;
+  --muted-ink: #ddbdd6;
+  --disconnected: #ff9ec0;
+  --connected: #a4e7cf;
+  --glow-pink: #a9247069;
+  --glow-lavender: #782fb17a;
+  --shadow: 0 25px 90px #0c041b70;
+  color-scheme: dark;
+}
+
+body {
+  min-width: 280px;
+  margin: 0;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.welcome-shell {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background:
+    radial-gradient(ellipse at 18% 28%, var(--glow-pink), transparent 52%),
+    radial-gradient(ellipse at 84% 76%, var(--glow-lavender), transparent 52%);
+  background-size: 125% 125%;
+  animation: ambient 16s ease-in-out infinite alternate;
+}
+
+@keyframes ambient {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+.topbar {
+  width: min(100%, 85rem);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.4rem clamp(1rem, 4vw, 3rem);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 750;
+}
+.wordmark:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+.welcome-main {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem clamp(3rem, 12vh, 8rem);
+}
+
+.welcome-card {
+  width: min(100%, 42rem);
+  padding: clamp(1.3rem, 6vw, 4.25rem);
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: clamp(1.5rem, 5vw, 2.5rem);
+  background: var(--card);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+}
+
+.hero-mark {
+  margin: 0 auto 1.75rem;
+  filter: drop-shadow(0 8px 16px #be185d62);
+}
+.eyebrow {
+  color: var(--muted-ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+h1 {
+  margin-block: 0.4rem;
+  font-size: clamp(2.65rem, 9vw, 5.5rem);
+  letter-spacing: -0.08em;
+  line-height: 1.05;
+  font-weight: 820;
+}
+h1 span {
+  color: var(--primary);
+}
+.tagline {
+  color: var(--muted-ink);
+  font-size: clamp(1rem, 3vw, 1.22rem);
+  margin-top: 0.85rem;
+  line-height: 1.55;
+}
+.status-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 26rem;
+  margin: 2rem auto 0;
+  padding: 0.65rem;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--card);
+}
+.service-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--primary);
+  border-radius: 0.75rem;
+  background: var(--accent);
+}
+.status-copy {
+  flex: 1;
+  min-width: 0;
+}
+.status-copy h2 {
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+.status-label {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  color: var(--connected);
+  font-size: 0.82rem;
+}
+.status-label[data-error="true"] {
+  color: var(--disconnected);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,47 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+secrets/
+keys/
+# Dependencies and build outputs
+.venv/
+node_modules/
+dist/
+build/
+*.egg-info/
+# Caches and local state
+.cache/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.tsbuildinfo
+*.db
+*.db-*
+*.sqlite*
+*.dump
+*.backup
+*.sql
+*.sql.gz
+*.sql.zst
+*.pgpass
+pgpass.conf
+# User data and diagnostic artifacts
+uploads/
+documents-private/
+storage-data/
+ocr-tmp/
+backups/
+logs/
+*.log
+test-results/
+playwright-report/
+test-artifacts/
+coverage/
+
+.lifevault/

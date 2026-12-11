@@ -1,0 +1,62 @@
+"""Idempotent reference seeds. Run with the dedicated schema owner."""
+
+from sqlalchemy import text
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.engine import make_url
+
+from app.core.database import postgres_engine
+from app.core.migration_settings import MigrationSettings
+from app.models.assets import AssetCategory, InsuranceType
+from app.models.documents import Category
+from app.models.finance import BillCategory, ExpenseCategory
+from app.models.identity import Role
+from app.models.reminders import NotificationChannel
+
+REFERENCE = {
+    Role: (("member", "Member"), ("administrator", "Administrator")),
+    Category: (("invoice", "Invoice"), ("warranty", "Warranty"), ("insurance", "Insurance"),
+               ("certificate", "Certificate"), ("other", "Other")),
+    AssetCategory: (("vehicle", "Vehicle"), ("appliance", "Appliance"), ("electronics", "Electronics"),
+                    ("property", "Property"), ("other", "Other")),
+    InsuranceType: (("health", "Health"), ("vehicle", "Vehicle"), ("life", "Life"),
+                    ("property", "Property"), ("custom", "Custom")),
+    BillCategory: (("electricity", "Electricity"), ("water", "Water"), ("internet", "Internet"),
+                   ("mobile", "Mobile"), ("rent", "Rent"), ("emi", "EMI"), ("custom", "Custom")),
+    ExpenseCategory: (("housing", "Housing"), ("transport", "Transport"), ("services", "Services"),
+                      ("insurance", "Insurance"), ("subscription", "Subscriptions"), ("custom", "Custom")),
+    NotificationChannel: (("in_app", "In-app"), ("email", "Email"), ("browser", "Browser")),
+}
+
+
+def main() -> None:
+    migration_url = MigrationSettings().migration_database_url
+    if migration_url is None:
+        raise SystemExit("Configure MIGRATION_DATABASE_URL in .env.migration first.")
+    url = make_url(migration_url.get_secret_value())
+    if url.username != "lifevault_migrator" or not url.database or not (
+        url.database == "lifevault" or url.database.startswith("lifevault_test_")
+    ):
+        raise SystemExit("Expected a dedicated LifeVault database and migration login.")
+    engine = postgres_engine(url)
+    try:
+        with engine.begin() as connection:
+            allowed = connection.scalar(text("""
+                SELECT current_user = 'lifevault_migrator'
+                   AND current_database() = :database
+                   AND nspowner = (SELECT oid FROM pg_roles WHERE rolname = current_user)
+                FROM pg_namespace WHERE nspname = 'lifevault'
+            """), {"database": url.database})
+            if allowed is not True:
+                raise RuntimeError("Reference seeding requires the LifeVault schema owner.")
+            for model, values in REFERENCE.items():
+                connection.execute(
+                    insert(model.__table__).values([{"code": code, "label": label} for code, label in values])
+                    .on_conflict_do_nothing(index_elements=["code"])
+                )
+    finally:
+        engine.dispose()
+    print("LifeVault reference data ensured.")
+
+
+if __name__ == "__main__":
+    main()

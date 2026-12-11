@@ -1,0 +1,33 @@
+# LifeVault ? Personal Life Management System
+
+**Secure Your Documents. Simplify Your Life.**
+
+LifeVault provides a React welcome screen and FastAPI operational endpoints. LifeVault uses native PostgreSQL, private local storage and an APScheduler foundation. Phase 02 adds the database schema and Alembic migrations. Keep development data synthetic.
+
+## Start on Windows
+
+Run from the repository root. Install and provision PostgreSQL as described in the [native setup](docs/DEVELOPMENT_SETUP.md). Apply migrations and seed reference data as shown in the [migration guide](docs/MIGRATION_GUIDE.md). The full launcher runs both application servers in one terminal.
+
+```powershell
+.\scripts\setup.ps1
+.\scripts\check-postgres.ps1
+.\scripts\start-dev.ps1
+```
+
+- Welcome screen [http://127.0.0.1:5173](http://127.0.0.1:5173)
+- API [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1/health)
+- Swagger UI [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+
+Use `scripts/test.ps1` for static checks and API tests and `scripts/check-health.ps1` for live probes. See [Development setup](docs/DEVELOPMENT_SETUP.md) for separate server commands, browser tests, execution policy and optional Compose.
+
+Read [AGENTS.md](AGENTS.md) before contributing. See the [current status](docs/PROJECT_STATUS.md), [roadmap](docs/DEVELOPMENT_ROADMAP.md), and [security policy](SECURITY.md).
+
+## Phase 02.6 local baseline
+
+The permanent native PostgreSQL database is activated. The API loads .env and migration tools load .env.migration. Start from the Windows owner account. Both files and the private storage directory are excluded from Git or live outside the workspace.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1
+```
+
+Baseline commit subject: `chore: establish verified LifeVault Phase 02.6 baseline`. See the [verification record](docs/PROJECT_STATUS.md) and [local security procedure](SECURITY.md).

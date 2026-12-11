@@ -1,0 +1,13 @@
+# API plan
+
+| Route | Phase | Contract |
+| --- | --- | --- |
+| GET /api/v1/health | 01 | 200 with status, service name and current UTC timestamp |
+| GET /api/v1/ready | 01.5 | Native HTTP 200 requires PostgreSQL and private storage probes. Required dependencies marked down or unconfigured yield HTTP 503. The optional deployment profile probes PostgreSQL, Redis and S3. |
+| /api/v1/auth, /users | 02 | Verification, recovery, session lifecycle, factors and user management |
+| /api/v1/vaults, /documents | 03+ | Upload lifecycle, versions, authorized downloads, processing status and search |
+| /api/v1/assets, /warranties, /policies, /service-records, /bills, /subscriptions | 05 | Ownership-scoped tracking and payment records |
+| /api/v1/reminders, /notifications, /calendar, /analytics | 06 | Scheduling, delivery status and real aggregate queries |
+| /api/v1/shares, /emergency-access, /security, /admin | 07+ | Explicit grants, audit history and scoped operations |
+
+Phase 01 OpenAPI is available from the native backend at /docs and /openapi.json. Responses carry X-Request-ID. Planned writes use typed inputs, constrained pagination, consistent safe errors, and authorization and idempotency where appropriate.

@@ -1,0 +1,15 @@
+# Security policy
+
+Use synthetic data in development. The foundation exposes system probes and a welcome screen. Native local object storage is private to the application account and supports synthetic objects. Keep the PostgreSQL runtime URL in the ignored .env and the migration URL in the independently ignored .env.migration. Document encryption, user authentication and permission enforcement are planned.
+
+Report vulnerabilities privately to the project maintainers through your approved internal channel. Include the affected revision, impact and a minimal synthetic description. Keep credentials, private documents and identifying information out of reports and public issues.
+
+Keep real secrets in ignored local configuration or a managed secret store. Use separate credentials per environment. Revoke and rotate any exposed credential and coordinate history cleanup with maintainers. Design details and release gates live in [Security architecture](docs/SECURITY_ARCHITECTURE.md).
+
+## Local Windows secrets
+
+Use the workspace owner account for setup and startup. Both secret files use protected DACLs granting access only to that account, SYSTEM, and Administrators. Run the existing credential helper for rotations so that the replacements are protected and verified. The assistant's restricted Windows sandbox cannot read the hardened files. Use the Windows owner session for database commands.
+
+Development launchers remove an inherited MIGRATION_DATABASE_URL before starting the API. Alembic and reference seeding load the separate file. The local Windows owner can still read both files. A deployed service should use its own OS identity and receive only the runtime secret.
+
+Keep PostgreSQL on loopback for an installation used exclusively on the development machine. Review other clients and obtain authorization before editing global configuration or restarting the service.
