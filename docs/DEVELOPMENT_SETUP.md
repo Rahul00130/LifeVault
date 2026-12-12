@@ -65,3 +65,7 @@ This workstation applied the approved localhost listener setting on PostgreSQL 1
 ## Phase 03
 
 From the workspace root in the owning Windows account, run `.\.venv\Scripts\python.exe .\scripts\init-auth.py` to create a protected `.env.auth` and private mail capture directory. Apply the reviewed forward migration with `.\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head`. Start both services with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1`. The native app is at `http://127.0.0.1:5173` and the API is at `http://127.0.0.1:8000`.
+
+## Phase 04
+
+Follow [Key management](KEY_MANAGEMENT.md) to initialize document keys as the Windows owner. Set DOCUMENT_KEY_ROOT in the protected runtime environment to require registry availability for readiness.

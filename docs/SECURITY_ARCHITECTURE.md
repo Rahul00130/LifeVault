@@ -38,3 +38,7 @@ The installed PostgreSQL configuration is reviewed separately from application a
 ## Phase 03
 
 Phase 03 uses Argon2id password hashes, short-lived access cookies, transactional opaque refresh-token rotation, anti-CSRF and Origin validation, persistent throttling, encrypted TOTP secrets, and single-use recovery codes. See [session security](SESSION_SECURITY.md) and [authentication threat model](AUTHENTICATION_THREAT_MODEL.md).
+
+## Phase 04
+
+Document encryption uses independent document and account keys. The derived owner fingerprints, encrypted metadata, DPAPI registry, and recovery trust boundaries are recorded in the [cryptographic threat model](CRYPTOGRAPHIC_THREAT_MODEL.md).

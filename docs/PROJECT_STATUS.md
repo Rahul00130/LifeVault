@@ -172,3 +172,17 @@ The Phase 03 workspace contains the account API and UI, revision `20261212_02`, 
 | Known limitations | SMTP delivery requires provider configuration. Local password blocklist coverage is limited, and multi-key auth rotation is future work. |
 
 Proposed local commit subject: feat: add LifeVault account authentication and security. The Phase 02.6 baseline remains at 4e5ad3f0d2646b9391a5692e473cd69d9be7ccc4.
+
+## Phase 04
+
+Phase 03 local checkpoint: `7512576450d1c5090621938e0fdd5d0b55057782`. Phase 04 adds the internal document engine, protected key tooling, and revision `20261212_03`. See [Encryption test report](ENCRYPTION_TEST_REPORT.md) for measured results.
+
+| Check | Phase 04 result |
+| --- | --- |
+| Permanent PostgreSQL | 19.0 on loopback IPv4 and IPv6. Alembic 20261212_03 at head, no drift, 66 application tables. Restricted runtime can update lifecycle fields and cannot create schema objects or read Alembic tracking. |
+| Key protection | CurrentUser DPAPI registry initialized. Owner-only directory DACLs verified. The configured key directory remains outside Git and separate from ciphertext. Runtime environment ACL unchanged when adding the registry path. |
+| Live API | Health 200, readiness 200 with PostgreSQL, storage and document_keys up, and auth CSRF 200. |
+| Synthetic verification | Isolated backend 54 passed, 0 failed, 0 skipped. Focused final database lifecycle rerun passed. Edge 3 passed, 0 failed, 0 skipped. |
+| Security checks | Source and production bundle had no matches for live database, authentication or document key material. npm audit zero, pip check passed and PyPI reported zero active advisories for the installed cryptography release. |
+| Build | TypeScript, ESLint and Vite production build passed. The existing Zod annotation warnings remain. |
+| Recovery and limitations | Synthetic portable key restoration and mixed-version rewrap passed. Back up the live registry interactively before storing real data. Reconciliation reports missing or unreferenced items without deleting them. Public upload and authorized download routes remain future work. |

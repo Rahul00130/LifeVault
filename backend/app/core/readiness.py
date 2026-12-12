@@ -39,7 +39,11 @@ def check_services(settings: Settings) -> dict[str, ServiceStatus]:
             "storage": probe("storage", lambda: check_s3(settings)),
         }
 
-    return {
+    dependencies = {
         "postgresql": database,
         "storage": probe("storage", lambda: LocalObjectStore(settings.local_storage_root).probe()),
     }
+    if settings.document_key_root is not None:
+        from app.services.encryption.keys import WindowsKeys
+        dependencies["document_keys"] = probe("document_keys", lambda: WindowsKeys(settings.document_key_root).check())
+    return dependencies

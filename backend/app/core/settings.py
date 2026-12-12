@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     service_profile: Literal["native", "deployment"] = "native"
     database_url: SecretStr | None = None
     local_storage_root: Path = PRIVATE_ROOT / "storage"
+    document_key_root: Path | None = None
     redis_url: SecretStr | None = None
     s3_endpoint_url: str | None = None
     s3_access_key_id: SecretStr | None = None
@@ -47,6 +48,22 @@ class Settings(BaseSettings):
         ):
             raise ValueError("Workspace storage must be under .lifevault")
         return path
+
+    @field_validator("document_key_root")
+    @classmethod
+    def external_key_path(cls, path):
+        if path is not None and (not path.is_absolute() or ".." in path.parts
+                or path.resolve().is_relative_to(PROJECT_ROOT) or PROJECT_ROOT.is_relative_to(path.resolve())):
+            raise ValueError("Use a dedicated document key directory outside the workspace")
+        return path
+
+    @model_validator(mode="after")
+    def separate_document_keys(self):
+        if self.document_key_root is not None:
+            keys, storage = self.document_key_root.resolve(), self.local_storage_root.resolve()
+            if storage.is_relative_to(keys) or keys.is_relative_to(storage):
+                raise ValueError("Document keys and ciphertext must use separate directories")
+        return self
 
     @field_validator("allowed_origins")
     @classmethod

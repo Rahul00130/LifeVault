@@ -82,6 +82,11 @@ class DocumentVersion(Owned, Base):
         UniqueConstraint("document_id", "version_number"),
         UniqueConstraint("storage_object_id"),
         CheckConstraint("version_number > 0", name="version_number_positive"),
+        CheckConstraint(
+            "(encryption_status = 'legacy' AND ciphertext_size IS NULL) OR "
+            "(encryption_status IN ('pending','available') AND ciphertext_size IS NOT NULL AND ciphertext_size = size_bytes + 41)",
+            name="encryption_publication",
+        ),
         CheckConstraint("size_bytes > 0", name="size_bytes_positive"),
         CheckConstraint("octet_length(content_lookup_digest) = 32", name="content_lookup_digest_length"),
         CheckConstraint("octet_length(encryption_nonce) = 12", name="nonce_length"),
@@ -95,6 +100,8 @@ class DocumentVersion(Owned, Base):
     original_filename_ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
     mime_type: Mapped[str] = mapped_column(String(160))
     size_bytes: Mapped[int] = mapped_column(BigInteger)
+    encryption_status: Mapped[str] = mapped_column(String(16), server_default="legacy")
+    ciphertext_size: Mapped[int | None] = mapped_column(BigInteger)
     content_lookup_digest: Mapped[bytes | None] = mapped_column(LargeBinary)
     encryption_nonce: Mapped[bytes] = mapped_column(LargeBinary)
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

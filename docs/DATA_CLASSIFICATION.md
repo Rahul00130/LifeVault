@@ -138,3 +138,7 @@ Names below include inherited primary keys and timestamps. See the [retention po
 ## Phase 03
 
 Treat password hashes, token digests, TOTP ciphertext, recovery code digests, and protected auth environment keys as restricted. Security activity metadata is private to its account. Email-capture files contain live single-use links and must stay in the private user profile.
+
+## Phase 04
+
+Original filenames and sensitive metadata are restricted encrypted bytes. Owner-scoped lookup fingerprints remain restricted because equality is visible within an owner. Plaintext size, MIME type, expiry dates, ownership IDs and timestamps remain operational.

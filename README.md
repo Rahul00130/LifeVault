@@ -2,7 +2,7 @@
 
 **Secure Your Documents. Simplify Your Life.**
 
-LifeVault provides a React welcome screen and FastAPI operational endpoints. LifeVault uses native PostgreSQL, private local storage and an APScheduler foundation. Phase 02 adds the database schema and Alembic migrations. Keep development data synthetic.
+LifeVault provides secure account management, FastAPI operational endpoints and an internal document encryption engine. LifeVault uses native PostgreSQL, private local storage and an APScheduler foundation. Phase 02 adds the database schema and Alembic migrations. Keep development data synthetic.
 
 ## Start on Windows
 
@@ -35,3 +35,7 @@ Baseline commit subject: `chore: establish verified LifeVault Phase 02.6 baselin
 ## Phase 03
 
 See [Authentication architecture](docs/AUTHENTICATION_ARCHITECTURE.md) for account setup, [development setup](docs/DEVELOPMENT_SETUP.md) for Windows key initialization, and [project status](docs/PROJECT_STATUS.md) for verification.
+
+## Phase 04
+
+See [Document encryption architecture](docs/DOCUMENT_ENCRYPTION_ARCHITECTURE.md) for the internal encryption engine and [Key management](docs/KEY_MANAGEMENT.md) for explicit Windows setup.

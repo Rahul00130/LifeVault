@@ -25,3 +25,7 @@ Test that runtime settings omit MIGRATION_DATABASE_URL and migration settings re
 Run the authentication integration suite with the existing disposable `lifevault_test_*` database guard. Browser account flows require `LIFEVAULT_AUTH_E2E=1` and the same isolated backend and private capture directory. Reserve permanent validation for forward migration consistency, liveness and readiness.
 
 The account browser scenario writes registration, desktop account overview and dark mobile session screenshots under the ignored frontend/test-results directory. Captures use synthetic accounts and omit setup QR, email links and recovery codes.
+
+## Phase 04
+
+Run document tests with synthetic payloads, an isolated Windows DPAPI registry, and a disposable database. Verify tag rejection, recovery and migration metadata independently before deploying.

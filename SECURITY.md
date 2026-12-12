@@ -1,6 +1,6 @@
 # Security policy
 
-Use synthetic data in development. The foundation exposes system probes and a welcome screen. Native local object storage is private to the application account and supports synthetic objects. Keep the PostgreSQL runtime URL in the ignored .env and the migration URL in the independently ignored .env.migration. Document encryption, user authentication and permission enforcement are planned.
+Use synthetic data in development. The application exposes operational probes and account management. Native local object storage is private to the application account and supports synthetic objects. Keep the PostgreSQL runtime URL in the ignored .env and the migration URL in the independently ignored .env.migration. Document encryption and permission checks operate inside the private service boundary. Public document workflows are planned.
 
 Report vulnerabilities privately to the project maintainers through your approved internal channel. Include the affected revision, impact and a minimal synthetic description. Keep credentials, private documents and identifying information out of reports and public issues.
 
@@ -17,3 +17,7 @@ Keep PostgreSQL on loopback for an installation used exclusively on the developm
 ## Phase 03
 
 Phase 03 introduces independently keyed account credentials and TOTP protection. Keep `.env.auth`, `.env`, and `.env.migration` private and Git-ignored. Follow the [authentication threat model](docs/AUTHENTICATION_THREAT_MODEL.md) when changing session, mail, or account flows.
+
+## Phase 04
+
+Document keys use a separate current-user DPAPI registry. The server-side document trust boundary includes the owner and API process. Verify portable backups and keep actual documents out of development. See [Cryptographic threat model](docs/CRYPTOGRAPHIC_THREAT_MODEL.md).

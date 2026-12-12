@@ -18,3 +18,7 @@ Deliver responsive and accessible interfaces in every phase. Keep these rows pla
 ## Phase 03
 
 Phase 03 covers email verification, secure sessions, password recovery, TOTP, recovery codes, and account security controls. Refer to [project status](PROJECT_STATUS.md) for the verification checkpoint.
+
+## Phase 04
+
+Phase 04 provides the internal engine. Subsequent phases expose authorized document workflows and implement OCR, uploads, sharing and previews within that boundary.

@@ -28,3 +28,7 @@ Owner-scoped reads filter by owner UUID, exclude soft-deleted rows by default an
 ## Phase 03
 
 Authentication runs inside the FastAPI modular monolith. The browser uses same-origin API forwarding. PostgreSQL stores account, session, security activity, and throttling state. See [authentication architecture](AUTHENTICATION_ARCHITECTURE.md).
+
+## Phase 04
+
+The private document engine combines owner-scoped database access, a versioned key provider, encrypted file publication, and protected plaintext staging. See [Document encryption architecture](DOCUMENT_ENCRYPTION_ARCHITECTURE.md).

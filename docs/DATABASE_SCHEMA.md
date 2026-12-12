@@ -1639,3 +1639,7 @@ Constraints and indexes
 ## Phase 03
 
 Revision `20261212_02` adds authentication state and persistent rate buckets. After upgrade the intended schema contains 66 application tables plus Alembic tracking. Review `backend/app/models/authentication.py` and the revision for definitions and grants.
+
+## Phase 04
+
+Revision `20261212_03` adds `encryption_status` and `ciphertext_size` to `document_versions`. Legacy rows are preserved. New v1 rows start pending and become available after ciphertext publication. Existing `document_version_keys` stores provider reference, version and authenticated wrapped DEKs.
