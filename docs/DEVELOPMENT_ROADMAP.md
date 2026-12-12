@@ -14,3 +14,7 @@
 | 08 | Encrypted backup and recovery, security activity monitoring, admin dashboard | Vault, identity, all operational data | Restore into isolated staging, audit integrity, scope-limited admin and operational checks |
 
 Deliver responsive and accessible interfaces in every phase. Keep these rows planned until their functionality is implemented and independently verified.
+
+## Phase 03
+
+Phase 03 covers email verification, secure sessions, password recovery, TOTP, recovery codes, and account security controls. Refer to [project status](PROJECT_STATUS.md) for the verification checkpoint.

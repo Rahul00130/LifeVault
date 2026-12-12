@@ -21,7 +21,7 @@ def main() -> int:
     backend = ROOT / "backend"
     commands = (
         ([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1",
-          "--port", "8000", "--no-access-log", "--no-server-header"], backend),
+          "--port", "8000", "--no-proxy-headers", "--no-access-log", "--no-server-header"], backend),
         (["node", str(vite), "--strictPort"], frontend),
     )
     runtime_env = {key: value for key, value in os.environ.items()

@@ -18,6 +18,8 @@ if ($PrepareMigrationFile -and -not (Test-Path -LiteralPath $migration)) {
     $handle.Dispose()
 }
 if (Test-Path -LiteralPath $migration) { $paths += $migration }
+$auth = Join-Path $root '.env.auth'
+if (Test-Path -LiteralPath $auth) { $paths += $auth }
 
 foreach ($path in $paths) {
     $file = Get-Item -LiteralPath $path -Force

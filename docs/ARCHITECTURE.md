@@ -24,3 +24,7 @@ Feature paths remain API ? service ? repository ? database. Existing reserved di
 Transactions use SQLAlchemy session scopes with rollback on exceptions. The runtime pool is configured for three persistent connections and one overflow connection per process, with pre-ping, recycling and bounded waits. Readiness and migrations use one-shot connections. Business workers should use explicit session lifetimes and lean process counts on the current Windows host.
 
 Owner-scoped reads filter by owner UUID, exclude soft-deleted rows by default and use descending created-at/UUID keyset pagination. Access to related details is explicit. Document version relationships reject implicit lazy loads; use select-in eager loading for batches. Composite foreign keys enforce matching owners where records are linked. Permissions are still checked in services. The current HTTP API exposes system probes only.
+
+## Phase 03
+
+Authentication runs inside the FastAPI modular monolith. The browser uses same-origin API forwarding. PostgreSQL stores account, session, security activity, and throttling state. See [authentication architecture](AUTHENTICATION_ARCHITECTURE.md).

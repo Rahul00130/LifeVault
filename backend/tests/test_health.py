@@ -76,4 +76,4 @@ def test_safe_error_and_openapi():
     api = client()
     error = api.get("/synthetic-missing-route")
     assert error.json() == {"detail": "Not Found", "request_id": error.headers["X-Request-ID"]}
-    assert set(api.get("/openapi.json").json()["paths"]) == {"/api/v1/health", "/api/v1/ready"}
+    assert {"/api/v1/health", "/api/v1/ready", "/api/v1/auth/login"} <= set(api.get("/openapi.json").json()["paths"])

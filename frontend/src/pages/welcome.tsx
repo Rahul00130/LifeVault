@@ -1,62 +1,77 @@
-import { LazyMotion, domAnimation, useReducedMotion } from "framer-motion"
-import * as m from "framer-motion/m"
-import { Moon, Sun } from "lucide-react"
+import { Link } from "react-router"
+import { ArrowRight, Fingerprint, Monitor, ShieldCheck } from "lucide-react"
 import { BackendStatus } from "@/components/feedback/backend-status"
-import { Button } from "@/components/ui/button"
-import { useTheme } from "@/store/theme"
+import { Brand, SecurityArt, ThemeSwitch } from "@/features/auth/components"
 
 export function Welcome() {
-  const { theme, toggle } = useTheme()
-  const reduceMotion = useReducedMotion()
-  const ThemeIcon = theme === "dark" ? Sun : Moon
-
   return (
-    <LazyMotion features={domAnimation} strict>
-      <div className="welcome-shell">
-        <header className="topbar">
-          <a href="/" className="wordmark">
-            <img src="/vault.svg" width="35" height="35" alt="" />
-            LifeVault
-          </a>
-          <Button
-            variant="outline"
-            size="icon"
-            type="button"
-            onClick={toggle}
-            aria-label={
-              theme === "dark"
-                ? "Switch to light theme"
-                : "Switch to dark theme"
-            }
-          >
-            <ThemeIcon size={19} aria-hidden />
-          </Button>
-        </header>
-        <main id="main-content" className="welcome-main">
-          <m.div
-            className="welcome-card"
-            initial={reduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.35 }}
-          >
-            <img
-              className="hero-mark"
-              src="/vault.svg"
-              width="84"
-              height="84"
-              alt=""
-            />
-            <p className="eyebrow">Personal Life Management System</p>
+    <div className="lv-auth lv-home">
+      <header className="lv-header">
+        <Brand />
+        <nav className="lv-header-nav" aria-label="Main navigation">
+          <a href="#security">Security</a>
+          <Link to="/login">Sign in</Link>
+          <ThemeSwitch />
+        </nav>
+      </header>
+      <main className="lv-home-main">
+        <section className="lv-home-hero">
+          <div>
+            <p className="lv-kicker">Personal life management</p>
             <h1>
               Life<span>Vault</span>
             </h1>
-            <p className="tagline">
-              Secure Your Documents. Simplify Your Life.
+            <h2>A more considered home for your life.</h2>
+            <p className="lv-muted">
+              Start with a secure account. Verify your email, choose two-factor
+              authentication, and see which devices are signed in.
             </p>
+            <div className="lv-home-actions">
+              <Link className="lv-primary" to="/register">
+                Create account <ArrowRight size={18} />
+              </Link>
+              <Link className="lv-secondary" to="/login">
+                Sign in
+              </Link>
+            </div>
             <BackendStatus />
-          </m.div>
-        </main>
-      </div>
-    </LazyMotion>
+          </div>
+          <SecurityArt />
+        </section>
+        <section id="security" aria-labelledby="security-heading">
+          <p className="lv-kicker">Security</p>
+          <h2 id="security-heading">Control your account</h2>
+          <div className="lv-grid">
+            <article className="lv-panel lv-tile">
+              <ShieldCheck />
+              <h3>Verified identity</h3>
+              <p>
+                Confirm that you can access the email address you use to sign
+                in.
+              </p>
+            </article>
+            <article className="lv-panel lv-tile">
+              <Fingerprint />
+              <h3>Two-factor authentication</h3>
+              <p>
+                Pair an authenticator app and save recovery codes for later.
+              </p>
+            </article>
+            <article className="lv-panel lv-tile">
+              <Monitor />
+              <h3>Device sessions</h3>
+              <p>
+                Review active sessions and sign out devices from your account.
+              </p>
+            </article>
+          </div>
+        </section>
+      </main>
+      <footer className="lv-footer">
+        <Brand />
+        <Link to="/notice">Privacy and development terms</Link>
+        <span>Document workflows are planned.</span>
+      </footer>
+    </div>
   )
 }

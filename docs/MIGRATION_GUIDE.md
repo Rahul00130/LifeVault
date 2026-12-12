@@ -65,3 +65,7 @@ Review generated SQL and the schema diff. Compare Alembic state with `current`, 
 A live role check can succeed before the schema is migrated because readiness checks access to the configured native service and filesystem. Check `alembic current` separately to establish schema deployment status.
 
 Phase 02.6 separates the local files. The runtime settings loader sees .env only. Migration tools read .env.migration, while disposable automation can supply an explicit MIGRATION_DATABASE_URL in its local process environment. Use configure-db-env.py --split-existing from the owner terminal to migrate a workspace that predates this separation.
+
+## Phase 03
+
+Review the Phase 03 forward migration `20261212_02` and its runtime grants before an owner-authorized permanent upgrade. Use a disposable `lifevault_test_*` database for rollback checks and any synthetic authentication data.

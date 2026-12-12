@@ -12,3 +12,7 @@
 Use theme-relative semantic tokens from frontend/src/styles/global.css. Light mode uses blush surfaces with plum text. Dark mode uses plum surfaces with blush text and high-contrast pink accents. Rose Pink is available for decorative emphasis. Use real text and accessible names for status, never color alone.
 
 The welcome screen uses a shield/lock mark, subtle gradients, translucent panels, a keyboard-operable theme toggle and live connection feedback. Use reusable shadcn-style primitives. As workflows are implemented, add responsive navigation, spacing rules, skeletons, empty/error/success states, keyboard-safe dialogs, toasts and data-backed charts. Respect reduced motion and verify focus and text contrast in both themes.
+
+## Phase 03
+
+Phase 03 extends the shared pink theme with account routes, responsive authentication forms, focus states, password visibility, and mobile account navigation. Motion respects the reduced-motion preference.

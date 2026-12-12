@@ -22,7 +22,7 @@ def postgres_engine(
     return create_engine(
         parsed, hide_parameters=True, **pool_options,
         connect_args={
-            "connect_timeout": 3,
+            "connect_timeout": 10 if pooled else 3,
             "options": f"-c timezone=UTC -c statement_timeout={statement_timeout_ms}",
         },
     )

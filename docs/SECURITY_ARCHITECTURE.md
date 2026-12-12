@@ -34,3 +34,7 @@ The runtime dotenv source is .env. Alembic and seed commands use a separate migr
 Private object storage uses the Windows owner's LocalAppData in the current workspace configuration. It is outside both frontend build and development-serving roots. The previous empty sandbox-owned folder is kept untouched. Filesystem privacy still depends on the operating-system account, and document encryption remains planned.
 
 The installed PostgreSQL configuration is reviewed separately from application authentication. Loopback binding is recommended for a service with no off-machine clients. Back up the actual configuration and confirm the service restart before changing global listener settings. Keep SCRAM authentication intact.
+
+## Phase 03
+
+Phase 03 uses Argon2id password hashes, short-lived access cookies, transactional opaque refresh-token rotation, anti-CSRF and Origin validation, persistent throttling, encrypted TOTP secrets, and single-use recovery codes. See [session security](SESSION_SECURITY.md) and [authentication threat model](AUTHENTICATION_THREAT_MODEL.md).

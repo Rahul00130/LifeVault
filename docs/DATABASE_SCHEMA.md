@@ -1636,3 +1636,6 @@ Constraints and indexes
 - `ix_audit_logs_retention` - Index on `created_at, id`.
 - `ix_audit_logs_subject` - Index on `subject_id, created_at`.
 
+## Phase 03
+
+Revision `20261212_02` adds authentication state and persistent rate buckets. After upgrade the intended schema contains 66 application tables plus Alembic tracking. Review `backend/app/models/authentication.py` and the revision for definitions and grants.

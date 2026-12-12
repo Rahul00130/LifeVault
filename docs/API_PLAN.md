@@ -11,3 +11,7 @@
 | /api/v1/shares, /emergency-access, /security, /admin | 07+ | Explicit grants, audit history and scoped operations |
 
 Phase 01 OpenAPI is available from the native backend at /docs and /openapi.json. Responses carry X-Request-ID. Planned writes use typed inputs, constrained pagination, consistent safe errors, and authorization and idempotency where appropriate.
+
+## Phase 03
+
+FastAPI OpenAPI now includes account and current-user operations. See [authentication API](AUTHENTICATION_API.md) for browser authentication requirements.

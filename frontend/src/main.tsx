@@ -5,6 +5,7 @@ import { RouterProvider } from "react-router/dom"
 import { ThemeProvider } from "@/layouts/theme-provider"
 import { router } from "@/routes/router"
 import "@/styles/global.css"
+import "@/styles/auth.css"
 
 const root = document.getElementById("root")
 if (!root) throw new Error("Application root is missing")

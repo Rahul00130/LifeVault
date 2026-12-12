@@ -134,3 +134,7 @@ Names below include inherited primary keys and timestamps. See the [retention po
 | `security_events` | ? | `event_code`, `outcome`, `severity`, `request_id`, `id`, `created_at` | `subject_id` | ? | ? |
 | `audit_logs` | ? | `resource_id`, `resource_kind`, `event_code`, `outcome`, `request_id`, `id`, `created_at` | `actor_id`, `subject_id` | ? | ? |
 
+
+## Phase 03
+
+Treat password hashes, token digests, TOTP ciphertext, recovery code digests, and protected auth environment keys as restricted. Security activity metadata is private to its account. Email-capture files contain live single-use links and must stay in the private user profile.

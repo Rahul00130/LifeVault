@@ -61,3 +61,7 @@ The helper verifies both connections, writes the separate migration file first, 
 If reviewing the Windows PostgreSQL listener, first confirm the expected clients and gain approval for a service-wide change. Preserve SCRAM authentication and take a protected configuration backup before an approved restart.
 
 This workstation applied the approved localhost listener setting on PostgreSQL 19.0. The service was restarted after a protected configuration backup. No HBA or firewall changes were required.
+
+## Phase 03
+
+From the workspace root in the owning Windows account, run `.\.venv\Scripts\python.exe .\scripts\init-auth.py` to create a protected `.env.auth` and private mail capture directory. Apply the reviewed forward migration with `.\.venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head`. Start both services with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1`. The native app is at `http://127.0.0.1:5173` and the API is at `http://127.0.0.1:8000`.

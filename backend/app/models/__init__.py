@@ -3,6 +3,7 @@
 from app.models import (
     assets, documents, family, finance, identity, operations, reminders, sharing,
 )
+from app.models import authentication
 from app.models.base import Base
 
 __all__ = [

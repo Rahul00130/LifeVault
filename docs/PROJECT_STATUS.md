@@ -14,7 +14,7 @@
 | Live verification | Frontend and health returned HTTP 200. Readiness returned HTTP 200 with permanent PostgreSQL and private storage up after the restart. Private object and credential file paths returned denial responses. |
 | Git and secrets | Reviewed the baseline files and built assets for credential material; protected files, private data, dumps and local outputs are excluded. Local baseline subject: chore: establish verified LifeVault Phase 02.6 baseline. No remote or push. |
 
-The Windows service backup is in the protected LifeVault backup directory under LocalAppData. The active file differs from the backup only in the one approved listener setting. Direct PostgreSQL and application startup verification use the Windows workspace owner identity. Phase 03 remains pending.
+The Windows service backup is in the protected LifeVault backup directory under LocalAppData. The active file differs from the backup only in the one approved listener setting. Direct PostgreSQL and application startup verification use the Windows workspace owner identity. This section records the Phase 02.6 baseline.
 
 ---
 
@@ -153,3 +153,22 @@ Installed Python versions are FastAPI 0.167.0, Uvicorn 0.56.0, SQLAlchemy 2.0.59
 - MinIO Community Edition upstream is archived. The development image builds a pinned release from upstream source and its runtime remains unverified here. [Upstream MinIO release](https://github.com/minio/minio/releases/tag/RELEASE.2025-10-15T17-29-55Z)
 
 Local Phase 01 acceptance is met. Compose runtime verification remains pending on a Docker-capable host.
+
+## Phase 03
+
+The Phase 03 workspace contains the account API and UI, revision `20261212_02`, protected auth initialization, and synthetic regression coverage. Verification results for this revision are recorded separately from the historical Phase 02.6 baseline.
+
+| Phase 03 checkpoint | Result |
+| --- | --- |
+| Permanent PostgreSQL 19 | Alembic revision 20261212_02 at head. Alembic check found no drift. Runtime counted 66 application tables, has scoped auth access, and is denied schema CREATE and Alembic tracking reads. |
+| Windows secret isolation | .env.auth generated under the owner, ignored by Git, and verified with owner, SYSTEM and Administrators only. Existing runtime and migration ACLs were verified. |
+| Permanent API | Health 200. Readiness first returned 503 with PostgreSQL down and storage up, then 200 with both up. The CSRF route returned 200 with no-store. |
+| Isolated PostgreSQL | Final disposable PostgreSQL 17.12 run with cryptography 50.0.0: 39 passed, 0 failed, 0 skipped. Earlier runs encountered connection timeouts and a test that inherited configured keys. The final suite used a bounded pooled auth timeout and explicitly isolated the missing-key case. |
+| Email | Local capture tested in the backend. SMTP is configurable and external delivery verification is pending provider configuration. |
+| Browser regression | Edge passed all three tests with cryptography 50.0.0 after correcting password and profile form accessible names. The account scenario covers registration, captured email verification, sign-in, profile and theme, refresh after removing the access cookie, password recovery, TOTP setup, a recovery-code login, mobile navigation and sign-out everywhere. |
+| Frontend checks | TypeScript, ESLint and the Vite production build passed. Two existing Rollup warnings in Zod remain. |
+| Dependency review | npm audit reported zero advisories. PyPI flagged the original cryptography pin for CVE-2026-69247. Upgraded the workspace and pin to 50.0.0, which showed zero active PyPI advisories. pip check passed. |
+| Secret scan | Ignored environment files, private storage and frontend artifacts were checked. No matching live credentials were found in source candidates or production frontend assets. |
+| Known limitations | SMTP delivery requires provider configuration. Local password blocklist coverage is limited, and multi-key auth rotation is future work. |
+
+Proposed local commit subject: feat: add LifeVault account authentication and security. The Phase 02.6 baseline remains at 4e5ad3f0d2646b9391a5692e473cd69d9be7ccc4.

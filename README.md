@@ -31,3 +31,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1
 ```
 
 Baseline commit subject: `chore: establish verified LifeVault Phase 02.6 baseline`. See the [verification record](docs/PROJECT_STATUS.md) and [local security procedure](SECURITY.md).
+
+## Phase 03
+
+See [Authentication architecture](docs/AUTHENTICATION_ARCHITECTURE.md) for account setup, [development setup](docs/DEVELOPMENT_SETUP.md) for Windows key initialization, and [project status](docs/PROJECT_STATUS.md) for verification.

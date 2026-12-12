@@ -13,3 +13,7 @@ Use the workspace owner account for setup and startup. Both secret files use pro
 Development launchers remove an inherited MIGRATION_DATABASE_URL before starting the API. Alembic and reference seeding load the separate file. The local Windows owner can still read both files. A deployed service should use its own OS identity and receive only the runtime secret.
 
 Keep PostgreSQL on loopback for an installation used exclusively on the development machine. Review other clients and obtain authorization before editing global configuration or restarting the service.
+
+## Phase 03
+
+Phase 03 introduces independently keyed account credentials and TOTP protection. Keep `.env.auth`, `.env`, and `.env.migration` private and Git-ignored. Follow the [authentication threat model](docs/AUTHENTICATION_THREAT_MODEL.md) when changing session, mail, or account flows.

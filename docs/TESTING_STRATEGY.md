@@ -19,3 +19,9 @@ Test the empty upgrade, schema drift, double seed, privilege restrictions, owner
 Use two database runs. Enable LIFEVAULT_TEST_POSTGRES for the permanent database to verify connectivity and read-only permissions, leaving LIFEVAULT_SCHEMA_TEST unset. Separately start an isolated PostgreSQL instance with a lifevault_test_ database and synthetic roles, set both switches and run the complete suite plus disposable downgrade and re-upgrade. Keep the permanent data outside destructive tests.
 
 Test that runtime settings omit MIGRATION_DATABASE_URL and migration settings read the separate file. Check the two exact Windows DACL allowlists, source and build output for secret material, and Git ignored paths. Request private storage through frontend and API HTTP paths using only a synthetic marker and verify it is unavailable publicly. Verify live health and readiness using the owner account and the permanent database.
+
+## Phase 03
+
+Run the authentication integration suite with the existing disposable `lifevault_test_*` database guard. Browser account flows require `LIFEVAULT_AUTH_E2E=1` and the same isolated backend and private capture directory. Reserve permanent validation for forward migration consistency, liveness and readiness.
+
+The account browser scenario writes registration, desktop account overview and dark mobile session screenshots under the ignored frontend/test-results directory. Captures use synthetic accounts and omit setup QR, email links and recovery codes.

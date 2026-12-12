@@ -260,11 +260,12 @@ def test_migration_login_has_scoped_ddl(engine):
     assert url.database == engine.url.database and url.username == "lifevault_migrator"
     migration = postgres_engine(url)
     try:
-        with migration.connect() as connection, connection.begin() as disposable:
-            assert connection.scalar(text("SELECT current_user")) == "lifevault_migrator"
-            connection.execute(text("CREATE TABLE lifevault.ddl_permission_probe (id integer)"))
-            disposable.rollback()
-        assert not inspect(migration).has_table("ddl_permission_probe", schema="lifevault")
+        with migration.connect() as connection:
+            with connection.begin() as disposable:
+                assert connection.scalar(text("SELECT current_user")) == "lifevault_migrator"
+                connection.execute(text("CREATE TABLE lifevault.ddl_permission_probe (id integer)"))
+                disposable.rollback()
+            assert not inspect(connection).has_table("ddl_permission_probe", schema="lifevault")
         with migration.connect() as connection, pytest.raises(DBAPIError) as error:
             connection.execute(text("CREATE ROLE unauthorized_migration_probe"))
         assert error.value.orig.sqlstate == "42501"
