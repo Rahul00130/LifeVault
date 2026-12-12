@@ -101,6 +101,7 @@ export function AccountShell() {
     ["vault/favourites", "Favourites", Star],
     ["vault/recent", "Recent documents", Clock3],
     ["vault/trash", "Recycle bin", Archive],
+    ["ocr", "Document understanding", Files],
     ["profile", "Profile", UserRound],
     ["security", "Security", ShieldCheck],
     ["sessions", "Sessions", Monitor],

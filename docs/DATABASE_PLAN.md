@@ -15,3 +15,12 @@ Phase 02 implements 63 typed domain/reference models and the APScheduler job sto
 All domain IDs are UUIDs. APScheduler uses its required string primary key and epoch seconds in its internal table. A composite owner/id key backs sensitive associations and owner/time/id indexes serve cursor pagination. Use server-generated UUIDs, UTC timestamps, lazy-load guards where relationships are mapped and explicit transactions. The application role has table-level data access because it serves multiple owners; per-request authorization is a separate application responsibility. Folder hierarchies reject self-parenting and require a future service check to prevent longer cycles.
 
 See [schema inventory](DATABASE_SCHEMA.md), [ER diagram](DATABASE_ERD.md), [classification](DATA_CLASSIFICATION.md), [retention](DATA_RETENTION_POLICY.md) and [migration guide](MIGRATION_GUIDE.md).
+# Phase 06 OCR persistence
+
+Revision `20261212_05` extends `ocr_jobs` with authorization context, language and progress. It uses existing result, correction, background job and execution ledger tables. OCR-dependent records are removed by the existing permanent document purge operation. Text and evidence are encrypted. See [OCR architecture](OCR_ARCHITECTURE.md).
+
+
+
+## Phase 06.5 permanent activation
+
+Owner approved forward revision 20261212_05 after a PostgreSQL 19 restore drill. The 66 application tables and one revision table retained their pre-migration row counts. The existing OCR background-job foreign key is validated with cascade semantics. Alembic consistency and the restricted runtime role check passed.

@@ -249,18 +249,20 @@ def download(document_id: UUID, version_id: UUID, context=Depends(services)):
 
 
 @router.get("/documents/{document_id}/versions/{version_id}/preview")
-def preview(document_id: UUID, version_id: UUID, context=Depends(services)):
+def preview(document_id: UUID, version_id: UUID, page: int = Query(1, ge=1, le=12), context=Depends(services)):
     actor, vault = context
     version = vault.get_version(actor, document_id, version_id)
     require_scan(vault, version)
     if version["mime"] not in {"image/png", "image/jpeg", "image/webp", "application/pdf"}:
         raise AuthError(415, "preview_unavailable")
+    if page > vault.settings.ocr_max_pages or (page != 1 and version["mime"] != "application/pdf"):
+        raise AuthError(404, "preview_page_unavailable")
     if not PREVIEW_SLOTS.acquire(blocking=False):
         raise AuthError(429, "vault_previews_busy", 5)
     try:
         with vault.encrypted.open(actor, document_id, version_id) as source:
             try:
-                pixels = process_pdf(source, "preview") if version["mime"] == "application/pdf" else image_preview(source)
+                pixels = process_pdf(source, "preview", page - 1) if version["mime"] == "application/pdf" else image_preview(source)
             except (ValueError, OSError, subprocess.TimeoutExpired):
                 raise AuthError(415, "preview_unavailable") from None
             return Response(pixels, media_type="image/png", headers=PRIVATE)

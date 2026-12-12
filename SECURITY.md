@@ -31,3 +31,12 @@ Phase 05 public-facing vault routes require account ownership and a current sess
 Phase 05.5 binds activation to the current DPAPI key registry after an authenticated portable restore and synthetic key tests. A same-volume drill can verify recovery. Independent backup coverage requires offline storage on separate media. Scans with stale or missing signatures fail closed.
 
 Phase 05.5 verified local key recovery and recorded the DPAPI receipt. Normal uploads remain disabled pending configured and verified native malware scanning. The local recovery drill used an encrypted same-drive copy, so independent offline backup coverage remains outstanding.
+# OCR security
+
+OCR requires an authenticated session, an owned encrypted version and eligible scanner provenance. Recognized contents and corrections use authenticated metadata encryption. The existing live upload activation requirements apply. See [OCR security](docs/OCR_SECURITY.md).
+
+
+
+## Phase 06.5 OCR rollout
+
+Production document recognition stays gated while Authenticode trust and native malware scanning remain unresolved. The Windows owner-only DPAPI database archive was restored into an isolated PostgreSQL 19 environment before the approved permanent migration. Independent offline key and encrypted file storage recovery remain pending. [OCR security](docs/OCR_SECURITY.md)

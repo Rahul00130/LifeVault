@@ -80,6 +80,12 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "ocr",
+        lazy: async () => ({
+          Component: (await import("@/features/ocr/pages")).OcrPage,
+        }),
+      },
+      {
         path: "vault",
         lazy: async () => ({
           Component: (await import("@/features/vault/pages")).Library,

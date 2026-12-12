@@ -47,3 +47,12 @@ The authenticated workspace now links to All documents, Folders, Favourites, Rec
 ## Phase 05.5
 
 Normal uploads require a verified recovery receipt, a configured local scanner with current signatures, and explicit activation. See [backup and recovery](docs/KEY_BACKUP_AND_RECOVERY.md) and [native scanner setup](docs/MALWARE_SCANNING_SETUP.md).
+# Local document understanding
+
+Vault document details link to the OCR workspace. Run `.\scripts\start-ocr-worker.ps1` alongside the UI and API to process queued documents. Read the [Windows OCR setup](docs/OCR_ENGINE_SETUP.md) for local recognition prerequisites and limits.
+
+
+
+## Running native OCR development
+
+PowerShell `.\scripts\start-dev.ps1 -Ocr` starts the frontend, API and OCR worker together after database activation. Use isolated synthetic fixtures while the malware and executable provenance gates are pending. [OCR setup](docs/OCR_ENGINE_SETUP.md)

@@ -1,6 +1,7 @@
-"""Run both native development processes from a single Windows terminal."""
+"""Run native development processes from a single Windows terminal."""
 
 import os
+from argparse import ArgumentParser
 import signal
 import subprocess
 import sys
@@ -11,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--ocr", action="store_true", help="Start the OCR worker with the frontend and API")
+    args = parser.parse_args()
     signal.signal(signal.SIGBREAK, signal.default_int_handler)
     frontend = ROOT / "frontend"
     vite = frontend / "node_modules" / "vite" / "bin" / "vite.js"
@@ -24,6 +28,8 @@ def main() -> int:
           "--port", "8000", "--no-proxy-headers", "--no-access-log", "--no-server-header"], backend),
         (["node", str(vite), "--strictPort"], frontend),
     )
+    if args.ocr:
+        commands += (([sys.executable, "-m", "app.workers.ocr"], backend),)
     runtime_env = {key: value for key, value in os.environ.items()
                    if key.upper() != "MIGRATION_DATABASE_URL"}
     runtime_env["SERVICE_PROFILE"] = "native"
@@ -49,7 +55,7 @@ def main() -> int:
                     child.terminate()
         for child in children:
             try:
-                child.wait(timeout=5)
+                child.wait(timeout=25 if args.ocr else 5)
             except subprocess.TimeoutExpired:
                 child.terminate()
                 child.wait()

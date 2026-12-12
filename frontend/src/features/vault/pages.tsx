@@ -845,6 +845,19 @@ export function DocumentPage() {
         <section>
           <h2>Preview</h2>
           <Preview key={version.id} detail={detail} version={version} />
+          {[
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+          ].includes(version.mime) && (
+            <Link
+              className="lv-secondary"
+              to={`/app/ocr?version=${version.id}`}
+            >
+              Document understanding
+            </Link>
+          )}
         </section>
         <section className="vault-pane">
           <div className="vault-row">

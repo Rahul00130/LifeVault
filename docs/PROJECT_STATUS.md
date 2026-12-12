@@ -214,3 +214,24 @@ The encrypted backup is stored on the same local drive as the live registry. It 
 The recovery file ACL check confirmed owner-only access to the encrypted backup and all five restored files. With explicit owner approval, only the isolated restore was removed. The backup hash was unchanged and the receipt remained valid after cleanup. Permanent health, readiness and CSRF bootstrap returned HTTP 200.
 
 Final post-recovery regression on disposable PostgreSQL: 67 passed, zero failed, two deferred native ClamAV tests skipped. Edge: four passed, zero failed, zero skipped. ESLint, TypeScript and production build passed with the existing Zod annotation warnings. The synthetic-only development gate for Phase 06 is clear. Real uploads remain disabled pending configured and verified native malware scanning.
+# Phase 06 local OCR
+
+**Implemented** — Native PDF recognition, bounded local image OCR adapter, owner-scoped PostgreSQL queue and execution ledger, encrypted extraction and corrections, and an authenticated review workspace.
+
+**Tested** — Tesseract 5.5.3 runs from the Windows user profile with verified English and Hindi models. Native PDF, scanned English, mixed English/Hindi and combined native/scanned PDF recognition work on synthetic fixtures. The disposable PostgreSQL and Edge workflow covers owner-scoped jobs and encrypted review.
+
+**Pending** — The permanent database remains on `20261212_04`. The forward OCR migration `20261212_05` has been exercised against a disposable cluster. Follow the database recovery and rollout steps before enabling the OCR workspace on a permanent database. Additional difficult-image benchmarks, original-preview coordinate mapping, complex table extraction and Hindi-specific normalization rules remain pending.
+
+**Blocked** — Native ClamAV remains deferred. Normal uploads and live recognition remain gated.
+
+See [OCR tests](OCR_TEST_REPORT.md) and [OCR setup](OCR_ENGINE_SETUP.md).
+
+
+
+## Phase 06.5 advanced OCR and permanent schema
+
+**Permanent database:** PostgreSQL 19.0 at revision 20261212_05. The owner-only DPAPI archive was restored in a separate PostgreSQL 19 cluster and verified. All 66 application tables and one migration table retained their pre-migration row counts.
+
+**Implemented:** Source-page coordinates for uniquely matched PDF and scanned text, bounded pageable preview with zoom, confidence filtering, execution timestamps and owner queue counts, Hindi labels and Devanagari normalization, aligned invoice tables and encrypted edits, verified-field handoff data, and opt-in native OCR launcher.
+
+**Blocked:** Tesseract installer and installed executable report an Authenticode certificate validity error. The archive digest and file comparisons support integrity. Real OCR remains disabled pending independent publisher validation and native ClamAV. Offline recovery, broad handwriting recognition and complex invoice layouts remain pending.

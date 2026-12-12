@@ -77,3 +77,12 @@ Rerun the document key initializer to prepare the new incoming storage directory
 ## Phase 05.5
 
 Use on-demand ClamAV after verification rather than a persistent scanner service. Keep the recovery receipt, backup, restore and scanner configuration outside public assets. Existing native PowerShell launch commands apply.
+# Running the local OCR worker
+
+Use a disposable database for synthetic recognition development. For an existing permanent database, follow the recovery steps in the [migration guide](MIGRATION_GUIDE.md) before applying revision `20261212_05` using the dedicated migration role. Start `.\scripts\start-ocr-worker.ps1` in a separate PowerShell terminal alongside the backend and frontend. The worker uses the runtime database role. Follow the [OCR engine setup](OCR_ENGINE_SETUP.md) for the local Tesseract executable and language files.
+
+
+
+## Phase 06.5 native launcher
+
+Run `.\scripts\start-dev.ps1 -Ocr` from the repository root to start the backend, frontend and a guarded OCR worker. Ctrl+C requests coordinated shutdown. The original launcher without the switch starts only frontend and backend. Worker startup checks database schema access, singleton ownership and local language availability.

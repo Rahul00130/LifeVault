@@ -1,4 +1,5 @@
 from app.api.v1.vault import router as vault_router
+from app.api.v1.ocr import router as ocr_router
 import logging
 from contextlib import asynccontextmanager
 from http import HTTPStatus
@@ -41,6 +42,7 @@ def create_app(settings: Settings | None = None, auth_settings: AuthSettings | N
     api.include_router(auth_router)
     api.include_router(users_router)
     api.include_router(vault_router)
+    api.include_router(ocr_router)
 
     @api.exception_handler(AuthError)
     async def auth_error(request: Request, exc: AuthError) -> JSONResponse:

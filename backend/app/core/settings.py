@@ -32,6 +32,18 @@ class Settings(BaseSettings):
     vault_clamav_database: Path | None = None
     vault_max_file_bytes: int = Field(25 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
     vault_quota_bytes: int = Field(512 * 1024 * 1024, ge=1024, le=64 * 1024**3)
+    ocr_tesseract_executable: Path | None = None
+    ocr_tessdata_directory: Path | None = None
+    ocr_max_pages: int = Field(12, ge=1, le=12)
+    ocr_live_processing: bool = False
+
+    @field_validator("ocr_tesseract_executable", "ocr_tessdata_directory")
+    @classmethod
+    def external_ocr_path(cls, path):
+        if path is not None and path.drive.startswith("\\\\"):
+            raise ValueError("OCR paths must use a local Windows filesystem")
+        return cls.external_key_path(path)
+
     redis_url: SecretStr | None = None
     s3_endpoint_url: str | None = None
     s3_access_key_id: SecretStr | None = None

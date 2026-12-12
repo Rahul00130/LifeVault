@@ -161,7 +161,7 @@ class BackgroundJob(Owned, Base):
         UniqueConstraint("owner_id", "id"),
         Index("ix_background_jobs_owner_page", "owner_id", "created_at", "id"),
         ForeignKeyConstraint(("owner_id", "occurrence_id",), ("lifevault.reminder_occurrences.owner_id", "lifevault.reminder_occurrences.id",), ondelete="RESTRICT"),
-        ForeignKeyConstraint(("owner_id", "ocr_job_id",), ("lifevault.ocr_jobs.owner_id", "lifevault.ocr_jobs.id",), ondelete="RESTRICT"),
+        ForeignKeyConstraint(("owner_id", "ocr_job_id",), ("lifevault.ocr_jobs.owner_id", "lifevault.ocr_jobs.id",), ondelete="CASCADE"),
         UniqueConstraint("owner_id", "idempotency_key"),
         CheckConstraint("num_nonnulls(occurrence_id,ocr_job_id) <= 1", name="one_target"),
         CheckConstraint("max_attempts > 0 AND attempt_count BETWEEN 0 AND max_attempts", name="attempts"),

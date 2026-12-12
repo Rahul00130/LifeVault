@@ -15,3 +15,7 @@ Phase 01 OpenAPI is available from the native backend at /docs and /openapi.json
 ## Phase 03
 
 FastAPI OpenAPI now includes account and current-user operations. See [authentication API](AUTHENTICATION_API.md) for browser authentication requirements.
+# Phase 06 document recognition endpoints
+
+The authenticated vault now exposes local OCR status, queue, results, review, retries, reprocessing and correction history under `/api/v1/vault/ocr`. See [OCR API](OCR_API.md).
+

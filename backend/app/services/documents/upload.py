@@ -16,7 +16,7 @@ from time import time
 from zipfile import BadZipFile, ZipFile
 
 import anyio
-from PIL import Image
+from PIL import Image, ImageOps
 from .pdf import process_pdf
 from python_multipart import MultipartParser
 from python_multipart.exceptions import MultipartParseError
@@ -310,6 +310,7 @@ def image_preview(source) -> bytes:
         with Image.open(source, formats=list(set(IMAGES.values()))) as image:
             if image.width * image.height > IMAGE_PIXELS or getattr(image, "is_animated", False):
                 raise ValueError
+            image = ImageOps.exif_transpose(image)
             image.thumbnail((1200, 1200))
             result = io.BytesIO()
             image.convert("RGB").save(result, format="PNG")

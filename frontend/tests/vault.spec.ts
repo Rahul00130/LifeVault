@@ -9,6 +9,36 @@ const image = Buffer.from(
 )
 const enabled = process.env.LIFEVAULT_VAULT_E2E === "1"
 
+function invoicePdf() {
+  const stream =
+    "BT /F1 16 Tf 24 TL 50 740 Td (Synthetic tax invoice) Tj T* (Invoice number: E2E-100) Tj T* (Grand total: INR 100.00) Tj ET"
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Length " +
+      Buffer.byteLength(stream) +
+      " >>\nstream\n" +
+      stream +
+      "\nendstream",
+  ]
+  let text = "%PDF-1.4\n"
+  const offsets = objects.map((object, index) => {
+    const offset = text.length
+    text += index + 1 + " 0 obj\n" + object + "\nendobj\n"
+    return String(offset).padStart(10, "0") + " 00000 n \n"
+  })
+  const xref = text.length
+  text +=
+    "xref\n0 6\n0000000000 65535 f \n" +
+    offsets.join("") +
+    "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" +
+    xref +
+    "\n%%EOF\n"
+  return Buffer.from(text)
+}
+
 test("encrypted vault upload, download, organisation, versions and recycle bin", async ({
   page,
 }, info) => {
@@ -129,13 +159,11 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
     page.getByRole("button", { name: "Remove favourite" }),
   ).toBeVisible()
   await page.getByRole("button", { name: "Upload new version" }).click()
-  await page
-    .getByLabel("Choose vault files")
-    .setInputFiles({
-      name: "version.txt",
-      mimeType: "text/plain",
-      buffer: Buffer.from("Second synthetic document"),
-    })
+  await page.getByLabel("Choose vault files").setInputFiles({
+    name: "version.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Second synthetic document"),
+  })
   await page.getByRole("button", { name: "Start upload" }).click()
   await expect(page.getByText("Encrypted and stored")).toBeVisible()
   await page.getByRole("button", { name: "Close upload" }).click()
@@ -152,5 +180,52 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
   await page.getByRole("button", { name: "Restore", exact: true }).click()
   await expect(
     page.getByRole("heading", { name: "Recycle bin is empty" }),
+  ).toBeVisible()
+  if (process.env.LIFEVAULT_OCR_E2E !== "1") return
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "All documents" })
+    .click()
+  await page.getByRole("button", { name: "Upload", exact: true }).click()
+  await page.getByLabel("Choose vault files").setInputFiles({
+    name: "ocr-invoice.pdf",
+    mimeType: "application/pdf",
+    buffer: invoicePdf(),
+  })
+  await page
+    .getByLabel("Title for ocr-invoice.pdf")
+    .fill("Synthetic OCR invoice")
+  await page.getByRole("button", { name: "Start upload" }).click()
+  await expect(page.getByText("Encrypted and stored")).toBeVisible()
+  await page.getByRole("button", { name: "Close upload" }).click()
+  await page.getByRole("link", { name: "Synthetic OCR invoice" }).click()
+  await expect(
+    page.getByRole("heading", { name: "Synthetic OCR invoice", exact: true }),
+  ).toBeVisible()
+  await page.locator('a[href^="/app/ocr?version="]').click()
+  await expect(page).toHaveURL(/\/app\/ocr\?version=/)
+  await page.getByRole("button", { name: "Queue recognition" }).click()
+  await expect(
+    page.getByRole("heading", { name: "Review suggested fields" }),
+  ).toBeVisible({ timeout: 45000 })
+  const invoice = page.getByRole("group", { name: /invoice number/ })
+  await invoice.getByRole("button", { name: "Show source" }).click()
+  await expect(
+    page.getByRole("img", { name: "Highlighted source evidence" }),
+  ).toBeVisible()
+  await page.getByRole("button", { name: "Zoom in" }).click()
+  await expect(
+    page.getByRole("img", { name: "Highlighted source evidence" }),
+  ).toBeVisible()
+  await page.getByRole("button", { name: "Reset zoom" }).click()
+  await expect(invoice.getByLabel("Value", { exact: true })).toHaveValue(
+    "E2E-100",
+  )
+  await invoice.getByLabel("Value", { exact: true }).fill("E2E-101")
+  await page.getByRole("button", { name: "Approve review" }).click()
+  await expect(page.getByText("Review verified")).toBeVisible()
+  await expect(
+    page.getByRole("heading", { name: "Correction history" }),
   ).toBeVisible()
 })

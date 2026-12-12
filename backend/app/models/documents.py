@@ -203,6 +203,11 @@ class OCRJob(Owned, Base):
     error_code: Mapped[str | None] = mapped_column(String(48))
     engine_code: Mapped[str] = mapped_column(String(48))
     processing_version: Mapped[str] = mapped_column(String(48))
+    request_session_id: Mapped[UUID | None] = mapped_column(Uuid)
+    language: Mapped[str] = mapped_column(String(12), server_default="eng")
+    stage: Mapped[str | None] = mapped_column(String(24))
+    pages_done: Mapped[int] = mapped_column(Integer, server_default="0")
+    pages_total: Mapped[int | None] = mapped_column(Integer)
 
 
 class OCRResult(Owned, Base):
