@@ -25,3 +25,9 @@ Document keys use a separate current-user DPAPI registry. The server-side docume
 ## Phase 05
 
 Phase 05 public-facing vault routes require account ownership and a current session. New live uploads default to disabled until a key recovery drill and local scanner configuration are complete. Treat decrypted previews and downloads as private files.
+
+## Phase 05.5
+
+Phase 05.5 binds activation to the current DPAPI key registry after an authenticated portable restore and synthetic key tests. A same-volume drill can verify recovery. Independent backup coverage requires offline storage on separate media. Scans with stale or missing signatures fail closed.
+
+Phase 05.5 verified local key recovery and recorded the DPAPI receipt. Normal uploads remain disabled pending configured and verified native malware scanning. The local recovery drill used an encrypted same-drive copy, so independent offline backup coverage remains outstanding.

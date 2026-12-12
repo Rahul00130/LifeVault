@@ -14,6 +14,7 @@ from app.services.encryption.engine import (
 )
 from app.services.encryption.keys import WindowsKeys
 from app.services.encryption.storage import EncryptedStore
+from app.services.encryption.recovery import recovery_verified, verify_restore
 
 
 @pytest.fixture
@@ -118,6 +119,12 @@ def test_windows_keys_wrap_metadata_fingerprint_recovery_and_atomic_store(tmp_pa
         restore_keys(backup, restored, passphrase+" wrong")
     assert not restored.root.exists()
     restore_keys(backup, restored, passphrase)
+    assert verify_restore(keys, restored, backup) == 2
+    assert not recovery_verified(keys)
+    assert verify_restore(keys, restored, backup, activate=True) == 2
+    assert recovery_verified(keys)
+    keys.create_version()
+    assert not recovery_verified(keys)
     assert restored.active() == current
     assert restored.unwrap(wrapped, context, previous) == dek
     with pytest.raises(ValueError):

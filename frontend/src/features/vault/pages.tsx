@@ -1,3 +1,4 @@
+import { activationLabel } from "./client"
 import { useEffect, useState, type FormEvent } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
@@ -381,8 +382,10 @@ export function Library({
         )}
       </header>
       {catalog.error && <Notice text={message(catalog.error)} />}
-      {!trash && catalog.data && !catalog.data.uploads_enabled && (
-        <Notice text="Uploads are paused pending verified key recovery and a configured local scanner." />
+      {!trash && catalog.data && (
+        <p className="lv-muted" aria-live="polite">
+          {activationLabel[catalog.data.upload_status]}
+        </p>
       )}
       {stats.data && <Storage data={stats.data} />}
       <form

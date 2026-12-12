@@ -33,3 +33,7 @@ Run document tests with synthetic payloads, an isolated Windows DPAPI registry, 
 ## Phase 05
 
 Add owner-scoped vault lifecycle and fixture byte comparisons to the isolated PostgreSQL and Edge suites. Synthetic scan activation requires an explicit test environment and disposable database.
+
+## Phase 05.5
+
+To exercise actual local ClamAV, supply LIFEVAULT_NATIVE_CLAMSCAN and LIFEVAULT_NATIVE_CLAM_DATABASE to the test process. For optional detection, point LIFEVAULT_OFFICIAL_EICAR_FILE to the official harmless fixture only if it is permitted and available. Keep Defender enabled. Use disposable vault test records and the protected staging directories.

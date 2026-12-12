@@ -1,6 +1,6 @@
 """Authenticated HTTP boundary for encrypted documents."""
 from contextlib import ExitStack
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock
 import subprocess
 from datetime import date
 from typing import Literal
@@ -19,6 +19,7 @@ from app.services.auth.store import AuthError
 from app.services.documents.upload import ClamAV, SyntheticScanner, image_preview, receive
 from app.services.documents.vault import Vault
 from app.services.documents.pdf import process_pdf
+from app.services.documents.activation import upload_status
 from app.services.encryption.documents import Actor, EncryptedDocuments
 from app.services.encryption.engine import AccessDenied, EncryptionError
 from app.services.encryption.keys import WindowsKeys
@@ -30,6 +31,8 @@ PRIVATE = {"Cache-Control": "no-store, private", "X-Content-Type-Options": "nosn
 
 PREVIEW_SLOTS = BoundedSemaphore(2)
 DOWNLOAD_SLOTS = BoundedSemaphore(4)
+UPLOAD_STATES: dict[tuple[UUID, UUID], str] = {}
+UPLOAD_STATE_LOCK = Lock()
 
 
 def active_actor(request, rt):
@@ -94,11 +97,15 @@ def documents(
 async def upload(request: Request, context=Depends(services), rt=Depends(runtime)):
     actor, vault = context
     settings = vault.settings
-    if not (settings.vault_test_scanner or settings.vault_live_uploads):
+    status = await anyio.to_thread.run_sync(upload_status, settings, vault.keys)
+    if status == "recovery_pending":
         raise AuthError(503, "vault_recovery_required")
-    scanner = SyntheticScanner() if settings.vault_test_scanner else ClamAV(settings.vault_clamav_executable)
-    if isinstance(scanner, ClamAV) and (scanner.executable is None or not scanner.executable.is_file()):
+    if status == "scanner_unavailable":
         raise AuthError(503, "scanner_unavailable")
+    if status == "temporarily_unavailable":
+        raise AuthError(503, "vault_upload_disabled")
+    scanner = (SyntheticScanner() if status == "synthetic_ready" else
+               ClamAV(settings.vault_clamav_executable, settings.vault_clamav_database))
     await anyio.to_thread.run_sync(rt.limits.consume, "vault_upload", ip(request), str(actor.user_id))
     try:
         async with receive(request, vault.encrypted.store.incoming, settings.vault_max_file_bytes) as received:
@@ -106,9 +113,30 @@ async def upload(request: Request, context=Depends(services), rt=Depends(runtime
                 data = Upload.model_validate_json(received.metadata)
             except ValidationError:
                 raise AuthError(422, "invalid_upload_metadata") from None
-            return await anyio.to_thread.run_sync(vault.accept, actor, received, data, scanner)
+            key = actor.user_id, data.upload_id
+            with UPLOAD_STATE_LOCK:
+                if key in UPLOAD_STATES:
+                    raise AuthError(409, "vault_change_in_progress")
+                UPLOAD_STATES[key] = "received"
+
+            def observe(stage: str):
+                with UPLOAD_STATE_LOCK:
+                    UPLOAD_STATES[key] = stage
+
+            try:
+                return await anyio.to_thread.run_sync(vault.accept, actor, received, data, scanner, observe)
+            finally:
+                with UPLOAD_STATE_LOCK:
+                    UPLOAD_STATES.pop(key, None)
     except (EncryptionError, OSError) as exc:
         raise error(exc) from None
+
+
+@router.get("/uploads/{upload_id}/status")
+def status_of_upload(upload_id: UUID4, request: Request, rt=Depends(runtime)):
+    actor = active_actor(request, rt)
+    with UPLOAD_STATE_LOCK:
+        return {"stage": UPLOAD_STATES.get((actor.user_id, upload_id))}
 
 
 @router.get("/documents/{document_id}")

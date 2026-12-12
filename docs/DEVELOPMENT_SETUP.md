@@ -73,3 +73,7 @@ Follow [Key management](KEY_MANAGEMENT.md) to initialize document keys as the Wi
 ## Phase 05
 
 Rerun the document key initializer to prepare the new incoming storage directory. Use synthetic fixtures for development. Follow the [scanner setup](MALWARE_SCANNING_SETUP.md) when provisioning live uploads.
+
+## Phase 05.5
+
+Use on-demand ClamAV after verification rather than a persistent scanner service. Keep the recovery receipt, backup, restore and scanner configuration outside public assets. Existing native PowerShell launch commands apply.

@@ -43,3 +43,7 @@ See [Document encryption architecture](docs/DOCUMENT_ENCRYPTION_ARCHITECTURE.md)
 ## Phase 05
 
 The authenticated workspace now links to All documents, Folders, Favourites, Recent and Recycle bin. See [secure upload setup](docs/SECURE_UPLOAD_PIPELINE.md) and [malware scanning](docs/MALWARE_SCANNING_SETUP.md) before enabling live uploads.
+
+## Phase 05.5
+
+Normal uploads require a verified recovery receipt, a configured local scanner with current signatures, and explicit activation. See [backup and recovery](docs/KEY_BACKUP_AND_RECOVERY.md) and [native scanner setup](docs/MALWARE_SCANNING_SETUP.md).

@@ -27,3 +27,12 @@ The disposable TestClient benchmark includes multipart parsing, owner ACL verifi
 | 10 MiB | 3777.6 ms | 235.9 ms |
 
 The downloaded bytes matched their originals for all samples. Browser screenshots are stored under the ignored frontend/test-results directory for the synthetic vault workflow.
+
+## Phase 05.5
+
+Phase 05.5 adds mocked scanner timeout and missing-signature tests, authenticated recovery correspondence and usability checks, and gated optional native ClamAV clean-file and official EICAR fixture tests. Native tests are skipped when the scanner configuration is unavailable.
+
+The later full backend rerun reported 57 passed, one failed, one setup error and two native scanner skips. The setup error was a Windows ACL verification timeout. The failing vault version upload returned a safe HTTP 503. The earlier complete backend run and the four Edge workflows passed. A serial rerun targets the two affected vault workflows.
+The serial rerun of the two affected vault workflows passed both tests in 113.67 seconds.
+
+Post-recovery regression: 67 backend tests passed on disposable PostgreSQL, with two native ClamAV tests skipped and zero failures. All four Edge workflows passed using synthetic fixtures. The authorized synthetic download matched its fixture. Native scanner verification remains deferred.

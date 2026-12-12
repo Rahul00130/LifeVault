@@ -38,10 +38,24 @@ def test_file_signature_and_scanner_mapping(tmp_path, monkeypatch):
     assert scanner.scan(tmp_path / "fixture") is Verdict.UNAVAILABLE
     executable = tmp_path / "synthetic-scanner.exe"
     executable.touch()
+    (tmp_path / "main.cvd").touch()
+    daily = tmp_path / "daily.cld"
+    daily.write_bytes((b"ClamAV-VDB:example:1:1:1:hash:signature:builder:1").ljust(512))
+    assert not ClamAV(executable, tmp_path).signatures_current()
+    from time import time
+    daily.write_bytes((b"ClamAV-VDB:example:1:1:1:hash:signature:builder:" + str(int(time())).encode()).ljust(512))
+    assert ClamAV(executable, tmp_path).signatures_current()
     for code, result in ((0,Verdict.CLEAN), (1,Verdict.DETECTED), (2,Verdict.ERROR)):
         monkeypatch.setattr("app.services.documents.upload.subprocess.run",
                             lambda *args, **kwargs: SimpleNamespace(returncode=code))
-        assert ClamAV(executable).scan(tmp_path / "fixture") is result
+        assert ClamAV(executable, tmp_path).scan(tmp_path / "fixture") is result
+    def timed_out(*args, **kwargs):
+        from subprocess import TimeoutExpired
+        raise TimeoutExpired("clamscan", 75)
+    monkeypatch.setattr("app.services.documents.upload.subprocess.run", timed_out)
+    assert ClamAV(executable, tmp_path).scan(tmp_path / "fixture") is Verdict.ERROR
+    (tmp_path / "daily.cld").unlink()
+    assert ClamAV(executable, tmp_path).scan(tmp_path / "fixture") is Verdict.UNAVAILABLE
 
 
 def test_guarded_synthetic_settings():
@@ -151,7 +165,7 @@ def test_encrypted_vault_http_workflow(environment, caplog):
     assert "synthetic confidential" not in caplog.text
 
 
-def test_pdf_preview_and_required_scanner(environment):
+def test_pdf_preview_and_required_scanner(environment, monkeypatch):
     settings, auth, _ = environment
     app = create_app(settings, auth)
     owner = browser(app, auth.mail_directory)
@@ -167,6 +181,10 @@ def test_pdf_preview_and_required_scanner(environment):
     settings.vault_test_scanner = False
     assert upload(owner,b"text",name="paper.txt").json()["detail"] == "vault_recovery_required"
     settings.vault_live_uploads = True
+    assert upload(owner,b"text",name="paper.txt").json()["detail"] == "vault_recovery_required"
+    assert call(owner,"GET","/catalog").json()["upload_status"] == "recovery_pending"
+    monkeypatch.setattr("app.services.documents.activation.recovery_verified", lambda keys: True)
+    assert call(owner,"GET","/catalog").json()["upload_status"] == "scanner_unavailable"
     blocked = upload(owner,b"text",name="paper.txt")
     assert blocked.status_code == 503 and blocked.json()["detail"] == "scanner_unavailable"
 

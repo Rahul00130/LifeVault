@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     vault_live_uploads: bool = False
     vault_test_scanner: bool = False
     vault_clamav_executable: Path | None = None
+    vault_clamav_database: Path | None = None
     vault_max_file_bytes: int = Field(25 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
     vault_quota_bytes: int = Field(512 * 1024 * 1024, ge=1024, le=64 * 1024**3)
     redis_url: SecretStr | None = None
@@ -74,6 +75,8 @@ class Settings(BaseSettings):
     def guarded_vault_configuration(self):
         if self.vault_clamav_executable is not None and not self.vault_clamav_executable.is_absolute():
             raise ValueError("Configure an absolute ClamAV executable path")
+        if self.vault_clamav_database is not None:
+            self.external_key_path(self.vault_clamav_database)
         if self.vault_test_scanner:
             from sqlalchemy import make_url
             database = make_url(self.database_url.get_secret_value()).database if self.database_url else None

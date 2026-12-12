@@ -192,3 +192,25 @@ Phase 03 local checkpoint: `7512576450d1c5090621938e0fdd5d0b55057782`. Phase 04 
 Phase 04 checkpoint `5544235e25f589b944eab4fc5eab52e1881e5f80` is committed locally. Phase 05 adds the authenticated vault, bounded upload pipeline, local scanner contract and the incremental `20261212_04` schema. See [vault test report](DOCUMENT_VAULT_TEST_REPORT.md).
 
 Phase 05 verification recorded 59 passing backend tests and four passing Edge tests. The permanent PostgreSQL database is at 20261212_04, with API readiness HTTP 200. Live key recovery remains pending owner execution, and a usable ClamAV installation was unavailable. Real uploads therefore remain disabled. Local Phase 05 commit proposed: feat: add secure document vault and file management.
+
+## Phase 05.5
+
+Phase 05 local checkpoint `0b6acf6109cf169d50e5d95394cb63e67e252641` is committed. Phase 05.5 adds recovery proof and native scanner gates. A protected temporary local destination was prepared pending owner backup and restore. Native ClamAV and the actual scanner workflow remain pending. Normal uploads remain off.
+
+Verified PostgreSQL 19.0, 66 application tables, 15 categories, and Alembic 20261212_04 with no drift. Live health and readiness returned HTTP 200. Owner-only key and incoming plaintext directories passed ACL checks. Live upload status was recovery_pending.
+
+The isolated main regression run passed 59 backend and 4 Edge tests. The vault browser test used the explicitly guarded synthetic scanner and compared downloaded bytes with its input. The native scanner and live upload workflow require separate verification. External SMTP delivery also remains pending.
+
+Current limits include 25 MiB per file by default, 512 MiB ciphertext quota per owner, two in-flight uploads, one real scan per worker, a ten-file or 100 MiB frontend queue, 500 encrypted title search candidates, PDF first-page preview, and manual recycle-bin retention.
+
+Owner selected a temporary protected local backup and deferred native ClamAV setup. The backup folder is prepared. The backup and isolated restore were still absent at verification. The local drill can verify recovery but cannot protect against loss of the same drive. Native scanner tests remain skipped and normal uploads remain disabled.
+
+### Phase 05.5 live recovery verification
+
+The Windows owner created and authenticated a portable backup, then restored it into a separate registry. The existing verifier checked the backup digest against the isolated restore provenance, matched the active version and all registry key material, and exercised the restored wrapping, metadata and fingerprint keys with synthetic inputs. One active KEK and zero historical KEKs were present. Owner-only directory ACLs passed. The DPAPI-protected recovery receipt was recorded and verified against the current live registry.
+
+The encrypted backup is stored on the same local drive as the live registry. It verifies the recovery procedure and does not cover loss of that drive. ClamAV remains deferred and the live upload gate reports scanner_unavailable. Future OCR development can use isolated synthetic fixtures after the regression gate is checked.
+
+The recovery file ACL check confirmed owner-only access to the encrypted backup and all five restored files. With explicit owner approval, only the isolated restore was removed. The backup hash was unchanged and the receipt remained valid after cleanup. Permanent health, readiness and CSRF bootstrap returned HTTP 200.
+
+Final post-recovery regression on disposable PostgreSQL: 67 passed, zero failed, two deferred native ClamAV tests skipped. Edge: four passed, zero failed, zero skipped. ESLint, TypeScript and production build passed with the existing Zod annotation warnings. The synthetic-only development gate for Phase 06 is clear. Real uploads remain disabled pending configured and verified native malware scanning.

@@ -1,3 +1,4 @@
+import type { UploadStage } from "./client"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { CloudUpload, FileText, X } from "lucide-react"
 import { Notice } from "@/features/auth/components"
@@ -13,6 +14,7 @@ type Item = {
   file: File
   id: string
   title: string
+  stage?: UploadStage
   status:
     "ready" | "uploading" | "processing" | "success" | "failed" | "cancelled"
   sent: number
@@ -210,6 +212,7 @@ export function UploadDialog({
         if (controller.signal.aborted) break
         patch(entry.id, {
           status: "uploading",
+          stage: undefined,
           sent: 0,
           total: 0,
           error: undefined,
@@ -233,6 +236,7 @@ export function UploadDialog({
                 total,
                 status: sent === total ? "processing" : "uploading",
               }),
+            (stage) => patch(entry.id, { stage }),
           )
           patch(entry.id, { status: "success", document: result.id })
           changed()
@@ -350,10 +354,16 @@ export function UploadDialog({
                   }
                 />
               </label>
-              <span>
+              <span aria-live="polite">
                 {sizeLabel(item.file.size)} ·{" "}
                 {item.status === "processing"
-                  ? "Processing on server"
+                  ? item.stage === "scanning"
+                    ? "Scanning file"
+                    : item.stage === "validating"
+                      ? "Validating file"
+                      : item.stage === "encrypting"
+                        ? "Encrypting and publishing"
+                        : "Processing on server"
                   : item.status === "success"
                     ? "Encrypted and stored"
                     : item.status}

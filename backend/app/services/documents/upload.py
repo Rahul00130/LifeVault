@@ -11,6 +11,8 @@ import re
 import subprocess
 import tempfile
 from typing import BinaryIO, Protocol
+from threading import BoundedSemaphore
+from time import time
 from zipfile import BadZipFile, ZipFile
 
 import anyio
@@ -27,12 +29,14 @@ UPLOAD_SLOTS = anyio.CapacityLimiter(2)
 META_LIMIT = 16384
 FORM_OVERHEAD = 32768
 IMAGE_PIXELS = 16_000_000
+CLAMAV_SCAN_SLOTS = BoundedSemaphore(1)
 
 
 class Verdict(Enum):
     CLEAN = "clean"
     DETECTED = "detected"
     ERROR = "error"
+    BUSY = "busy"
     UNAVAILABLE = "unavailable"
 
 
@@ -41,15 +45,45 @@ class Scanner(Protocol):
 
 
 class ClamAV:
-    def __init__(self, executable: Path | None):
+    def __init__(self, executable: Path | None, database: Path | None = None):
         self.executable = executable
+        self.database = database
+
+    def configured(self) -> bool:
+        try:
+            return (
+                self.executable is not None and self.executable.is_file()
+                and self.database is not None and self.database.is_dir()
+                and all(any((self.database / (base + ext)).is_file() for ext in (".cvd", ".cld"))
+                        for base in ("main", "daily"))
+            )
+        except OSError:
+            return False
+
+    def signatures_current(self) -> bool:
+        if not self.configured() or self.database is None:
+            return False
+        builds = []
+        for extension in (".cvd", ".cld"):
+            try:
+                with (self.database / ("daily" + extension)).open("rb") as database:
+                    header = database.read(512).rstrip(b" \0\r\n").split(b":")
+                if len(header) == 9 and header[0] == b"ClamAV-VDB" and header[-1].isdigit():
+                    builds.append(int(header[-1]))
+            except OSError:
+                continue
+        now = time()
+        return any(-300 <= now - build <= 2 * 86400 for build in builds)
 
     def scan(self, path: Path) -> Verdict:
-        if self.executable is None or not self.executable.is_file():
+        if not self.configured():
             return Verdict.UNAVAILABLE
+        if not CLAMAV_SCAN_SLOTS.acquire(blocking=False):
+            return Verdict.BUSY
         try:
             result = subprocess.run(
                 [str(self.executable), "--no-summary", "--alert-exceeds-max=yes",
+                 "--official-db-only=yes", "--fail-if-cvd-older-than=2", "--database=" + str(self.database),
                  "--max-scansize=256M", "--max-filesize=100M", "--max-recursion=8",
                  "--max-files=10000", "--", str(path)],
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -59,6 +93,8 @@ class ClamAV:
             return Verdict.UNAVAILABLE
         except (OSError, subprocess.TimeoutExpired):
             return Verdict.ERROR
+        finally:
+            CLAMAV_SCAN_SLOTS.release()
         return {0: Verdict.CLEAN, 1: Verdict.DETECTED}.get(result.returncode, Verdict.ERROR)
 
 

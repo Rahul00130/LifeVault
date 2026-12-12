@@ -38,11 +38,29 @@ export interface Folder {
   parent_id: string | null
   count: number
 }
+export type UploadStage = "received" | "scanning" | "validating" | "encrypting"
+export type UploadStatus =
+  | "ready"
+  | "synthetic_ready"
+  | "recovery_pending"
+  | "scanner_unavailable"
+  | "temporarily_unavailable"
+export const activationLabel: Record<UploadStatus, string> = {
+  ready: "Vault ready for uploads",
+  synthetic_ready: "Vault ready for synthetic test uploads",
+  recovery_pending:
+    "Uploads paused. Live key recovery verification is pending.",
+  scanner_unavailable:
+    "Uploads paused. Local scanner or signature database is unavailable.",
+  temporarily_unavailable: "Uploads are temporarily unavailable.",
+}
+
 export interface Catalog {
   folders: Folder[]
   categories: { id: string; name: string; code: string }[]
   tags: { id: string; name: string }[]
   uploads_enabled: boolean
+  upload_status: UploadStatus
   max_file_bytes: number
 }
 export interface Stats {
@@ -75,8 +93,11 @@ export function message(error: unknown) {
   const text: Record<string, string> = {
     scanner_unavailable:
       "A local malware scanner must be available before uploads can start.",
+    scanner_busy: "The local scanner is busy. Retry this file shortly.",
     scanner_detected: "The file was rejected by the scanner.",
-    scanner_error: "The local scanner could not verify this file.",
+    scanner_error:
+      "The local scanner could not verify this file. Check scanner health and signature freshness.",
+    vault_upload_disabled: "Uploads are temporarily unavailable.",
     vault_recovery_required:
       "Uploads require verified key recovery and a configured scanner.",
     offline: "The vault could not reach the API. Try again.",
@@ -113,6 +134,7 @@ export async function uploadFile(
   metadata: Record<string, unknown>,
   signal: AbortSignal,
   transfer: (sent: number, total: number) => void,
+  onStage: (stage: UploadStage) => void,
 ) {
   await read("/auth/me", signal)
   const csrf = await csrfValue()
@@ -134,10 +156,36 @@ export async function uploadFile(
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) transfer(event.loaded, event.total)
     }
+    const progress = new AbortController()
+    let timer: number | undefined
+    let pending = false
+    const poll = async () => {
+      if (pending || progress.signal.aborted) return
+      pending = true
+      try {
+        const result = await read<{ stage: UploadStage | null }>(
+          "/vault/uploads/" +
+            encodeURIComponent(String(metadata.upload_id)) +
+            "/status",
+          progress.signal,
+        )
+        if (!progress.signal.aborted && result.stage) onStage(result.stage)
+      } catch {
+        // The upload response is authoritative if the progress request fails.
+      } finally {
+        pending = false
+      }
+    }
     xhr.upload.onload = (event) => {
       if (event.lengthComputable) transfer(event.total, event.total)
+      void poll()
+      timer = window.setInterval(() => void poll(), 850)
     }
-    xhr.onloadend = () => signal.removeEventListener("abort", cancel)
+    xhr.onloadend = () => {
+      signal.removeEventListener("abort", cancel)
+      progress.abort()
+      if (timer !== undefined) window.clearInterval(timer)
+    }
     xhr.onload = () => {
       if (xhr.status === 201) resolve(xhr.response)
       else

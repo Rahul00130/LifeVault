@@ -15,6 +15,7 @@ from app.services.auth.store import AuthError, audit
 from app.services.encryption.documents import authenticate, utcnow
 from app.services.encryption.engine import EncryptionError, HEADER, TAG_SIZE
 from .upload import Verdict, inspect_format
+from .activation import upload_status
 
 MAX_SEARCH = 500
 MAX_FOLDERS = 200
@@ -85,19 +86,23 @@ class Vault:
         return db.scalar(select(func.coalesce(func.sum(DocumentVersion.ciphertext_size), 0)).where(
             DocumentVersion.owner_id == actor.user_id)) or 0
 
-    def accept(self, actor, uploaded, data, scanner):
+    def accept(self, actor, uploaded, data, scanner, observe):
+        observe("scanning")
         verdict = scanner.scan(uploaded.path)
+        if verdict is Verdict.BUSY:
+            raise AuthError(429, "scanner_busy", 5)
         if verdict is not Verdict.CLEAN:
             if verdict is Verdict.DETECTED:
                 with self.sessions.begin() as db:
                     authenticate(db, actor)
                     audit(db, actor.user_id, "vault_malware_detected", "denied")
             raise AuthError(422 if verdict is Verdict.DETECTED else 503, "scanner_" + verdict.value)
+        observe("validating")
         mime = inspect_format(uploaded.file, uploaded.filename, uploaded.size)
         return self.add_version(actor, uploaded.file, uploaded.size, uploaded.filename, mime, data,
-                                scan_status="synthetic" if self.settings.vault_test_scanner else "clean")
+                                scan_status="synthetic" if self.settings.vault_test_scanner else "clean", observe=observe)
 
-    def add_version(self, actor, source, size, filename, mime, data, *, scan_status, verified_restore=False):
+    def add_version(self, actor, source, size, filename, mime, data, *, scan_status, verified_restore=False, observe=None):
         request_id = data.upload_id
         with self.owner_operation(actor):
             with self.sessions.begin() as db:
@@ -135,6 +140,8 @@ class Vault:
                         db.add(row)
                     self.set_details(db, actor, row, data)
                 identifier = row.id
+            if observe is not None:
+                observe("encrypting")
             version = self.encrypted.create_version(actor, identifier, source, size, filename=filename, mime=mime,
                                                     version_id=request_id, note=data.note, scan_status=scan_status)
             with self.sessions.begin() as db:
@@ -267,14 +274,14 @@ class Vault:
                 Document.deleted_at.is_(None), Document.status == "available").group_by(Document.folder_id)).all())
             tags = db.scalars(select(Tag).where(Tag.owner_id == owner).order_by(Tag.created_at).limit(200))
             categories = db.scalars(select(Category).order_by(Category.label))
+            status = upload_status(self.settings, self.keys)
             return {
                 "folders": [{"id": row.id, "parent_id": row.parent_id, "count": counts.get(row.id, 0),
                              "name": self.decode(actor, row.id, "folder_name", row.name_ciphertext)} for row in folders],
                 "tags": [{"id": row.id, "name": self.decode(actor, row.id, "tag_name", row.name_ciphertext)} for row in tags],
                 "categories": [{"id": row.id, "name": row.label, "code": row.code} for row in categories],
-                "uploads_enabled": self.settings.vault_test_scanner or
-                    (self.settings.vault_live_uploads and bool(self.settings.vault_clamav_executable
-                      and self.settings.vault_clamav_executable.is_file())),
+                "upload_status": status,
+                "uploads_enabled": status in {"ready", "synthetic_ready"},
                 "max_file_bytes": self.settings.vault_max_file_bytes,
             }
 
