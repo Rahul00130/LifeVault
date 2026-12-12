@@ -1643,3 +1643,7 @@ Revision `20261212_02` adds authentication state and persistent rate buckets. Af
 ## Phase 04
 
 Revision `20261212_03` adds `encryption_status` and `ciphertext_size` to `document_versions`. Legacy rows are preserved. New v1 rows start pending and become available after ciphertext publication. Existing `document_version_keys` stores provider reference, version and authenticated wrapped DEKs.
+
+## Phase 05
+
+Revision `20261212_04` adds encrypted document details and version notes, document date and version scan status. Existing category IDs are preserved. Additional category reference codes are seeded idempotently.

@@ -1,0 +1,156 @@
+import { randomUUID } from "node:crypto"
+import { readdir, readFile } from "node:fs/promises"
+import { join } from "node:path"
+import { expect, test } from "@playwright/test"
+
+const image = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAABIAAAAMCAIAAADgcHrrAAAAHElEQVR4nGP81rSfgXTARIYehlFtWMBoSDKgAwDTZAJPesV1WwAAAABJRU5ErkJggg==",
+  "base64",
+)
+const enabled = process.env.LIFEVAULT_VAULT_E2E === "1"
+
+test("encrypted vault upload, download, organisation, versions and recycle bin", async ({
+  page,
+}, info) => {
+  test.skip(
+    !enabled,
+    "Requires a disposable database and an explicitly configured synthetic scanner",
+  )
+  const url = process.env.DATABASE_URL
+  if (
+    !url ||
+    !new URL(url).pathname.startsWith("/lifevault_test_") ||
+    process.env.VAULT_TEST_SCANNER !== "true"
+  ) {
+    throw new Error(
+      "Vault browser tests require an isolated test database and scanner",
+    )
+  }
+  test.setTimeout(240_000)
+  const email = `${randomUUID()}@example.invalid`
+  const password = "Synthetic river stones gather under starlight"
+  await page.goto("/register")
+  await page.getByLabel("Display name").fill("Synthetic Vault Owner")
+  await page.getByLabel("Email address").fill(email)
+  await page.getByLabel("Password", { exact: true }).fill(password)
+  await page.getByLabel("Confirm password").fill(password)
+  await page.getByRole("checkbox").check()
+  await page.getByRole("button", { name: "Create account" }).click()
+  await expect(page).toHaveURL(/verify-pending/)
+  const directory = process.env.AUTH_MAIL_DIRECTORY ?? ""
+  let token: string | undefined
+  await expect
+    .poll(async () => {
+      for (const file of await readdir(directory).catch(() => [])) {
+        const raw = (await readFile(join(directory, file), "utf8"))
+          .replace(/=\r?\n/g, "")
+          .replace(/=3D/g, "=")
+        if (raw.includes(email) && raw.includes("Verify your email"))
+          token = raw.match(/#token=([A-Za-z0-9_-]{43})/)?.[1]
+      }
+      return !!token
+    })
+    .toBe(true)
+  await page.goto("/verify-email#token=" + token)
+  await page.getByRole("button", { name: "Verify email" }).click()
+  await page.getByRole("link", { name: "Continue to sign in" }).click()
+  await page.getByLabel("Email address").fill(email)
+  await page.getByLabel("Password", { exact: true }).fill(password)
+  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "All documents" })
+    .click()
+  await expect(
+    page.getByRole("heading", { name: "No documents found" }),
+  ).toBeVisible()
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Folders" })
+    .click()
+  await page.getByLabel("Folder name").fill("Records")
+  await page.getByRole("button", { name: "Create folder" }).click()
+  await expect(page.getByRole("status")).toHaveText("Folder saved.")
+  await page.getByLabel("Tag name").fill("Synthetic tag")
+  await page.getByRole("button", { name: "Create tag" }).click()
+  await expect(page.getByRole("status")).toHaveText("Tag saved.")
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "All documents" })
+    .click()
+  await page.getByRole("button", { name: "Upload", exact: true }).click()
+  await page
+    .getByLabel("Choose vault files")
+    .setInputFiles({ name: "pink.png", mimeType: "image/png", buffer: image })
+  await page.getByLabel("Title for pink.png").fill("Synthetic archive")
+  await page
+    .locator("dialog select[name=folder]")
+    .selectOption({ label: "Records" })
+  await page
+    .locator("dialog")
+    .getByText("Synthetic tag", { exact: true })
+    .click()
+  const uploadResponse = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/vault/uploads") &&
+      response.request().method() === "POST",
+  )
+  await page.screenshot({
+    path: info.outputPath("vault-upload-light.png"),
+    fullPage: true,
+  })
+  await page.getByRole("button", { name: "Start upload" }).click()
+  expect((await uploadResponse).status()).toBe(201)
+  await expect(page.getByText("Encrypted and stored")).toBeVisible()
+  await page.getByRole("button", { name: "Close upload" }).click()
+  await page.getByRole("button", { name: "List view" }).click()
+  await page.getByRole("button", { name: "Grid view" }).click()
+  await expect(
+    page.getByRole("link", { name: "Synthetic archive" }),
+  ).toBeVisible()
+  await page.screenshot({
+    path: info.outputPath("vault-library-light.png"),
+    fullPage: true,
+  })
+  await page.getByRole("link", { name: "Synthetic archive" }).click()
+  await expect(page.getByAltText("Preview of Synthetic archive")).toBeVisible()
+  const download = page.waitForEvent("download")
+  await page.getByRole("button", { name: "Download", exact: true }).click()
+  const file = await (await download).path()
+  expect(await readFile(file)).toEqual(image)
+  await page.getByRole("button", { name: "Edit details" }).click()
+  await page.getByLabel("Document title").fill("Renamed archive")
+  await page.getByRole("button", { name: "Save details" }).click()
+  await expect(
+    page.getByRole("heading", { name: "Renamed archive" }),
+  ).toBeVisible()
+  await page.getByRole("button", { name: "Favourite", exact: true }).click()
+  await expect(
+    page.getByRole("button", { name: "Remove favourite" }),
+  ).toBeVisible()
+  await page.getByRole("button", { name: "Upload new version" }).click()
+  await page
+    .getByLabel("Choose vault files")
+    .setInputFiles({
+      name: "version.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Second synthetic document"),
+    })
+  await page.getByRole("button", { name: "Start upload" }).click()
+  await expect(page.getByText("Encrypted and stored")).toBeVisible()
+  await page.getByRole("button", { name: "Close upload" }).click()
+  await expect(page.getByRole("button", { name: "Download v2" })).toBeVisible()
+  await page.getByRole("button", { name: "Switch to dark theme" }).click()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({
+    path: info.outputPath("vault-document-mobile-dark.png"),
+    fullPage: true,
+  })
+  await page.getByRole("button", { name: "Move to recycle bin" }).click()
+  await page.getByRole("button", { name: "Confirm", exact: true }).click()
+  await expect(page.getByRole("heading", { name: "Recycle bin" })).toBeVisible()
+  await page.getByRole("button", { name: "Restore", exact: true }).click()
+  await expect(
+    page.getByRole("heading", { name: "Recycle bin is empty" }),
+  ).toBeVisible()
+})

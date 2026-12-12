@@ -1,3 +1,5 @@
+import { Archive, Clock3, Files, FolderTree, Star } from "lucide-react"
+import { VaultOverview } from "@/features/vault/pages"
 import { useEffect, useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
@@ -94,6 +96,11 @@ export function AccountShell() {
   const account = query.data
   const links = [
     ["", "Overview", House],
+    ["vault", "All documents", Files],
+    ["vault/folders", "Folders", FolderTree],
+    ["vault/favourites", "Favourites", Star],
+    ["vault/recent", "Recent documents", Clock3],
+    ["vault/trash", "Recycle bin", Archive],
     ["profile", "Profile", UserRound],
     ["security", "Security", ShieldCheck],
     ["sessions", "Sessions", Monitor],
@@ -128,7 +135,7 @@ export function AccountShell() {
               <NavLink
                 key={path}
                 to={path ? "/app/" + path : "/app"}
-                end={!path}
+                end={!path || path === "vault"}
                 onClick={() => setMenu(false)}
               >
                 <Icon size={19} />
@@ -198,6 +205,7 @@ export function OverviewPage() {
           <Link to="/app/sessions">View sessions</Link>
         </div>
       </div>
+      <VaultOverview />
     </section>
   )
 }

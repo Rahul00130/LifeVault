@@ -21,3 +21,7 @@ Phase 03 introduces independently keyed account credentials and TOTP protection.
 ## Phase 04
 
 Document keys use a separate current-user DPAPI registry. The server-side document trust boundary includes the owner and API process. Verify portable backups and keep actual documents out of development. See [Cryptographic threat model](docs/CRYPTOGRAPHIC_THREAT_MODEL.md).
+
+## Phase 05
+
+Phase 05 public-facing vault routes require account ownership and a current session. New live uploads default to disabled until a key recovery drill and local scanner configuration are complete. Treat decrypted previews and downloads as private files.

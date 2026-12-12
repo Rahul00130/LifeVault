@@ -29,3 +29,7 @@ The account browser scenario writes registration, desktop account overview and d
 ## Phase 04
 
 Run document tests with synthetic payloads, an isolated Windows DPAPI registry, and a disposable database. Verify tag rejection, recovery and migration metadata independently before deploying.
+
+## Phase 05
+
+Add owner-scoped vault lifecycle and fixture byte comparisons to the isolated PostgreSQL and Edge suites. Synthetic scan activation requires an explicit test environment and disposable database.

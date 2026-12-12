@@ -186,3 +186,9 @@ Phase 03 local checkpoint: `7512576450d1c5090621938e0fdd5d0b55057782`. Phase 04 
 | Security checks | Source and production bundle had no matches for live database, authentication or document key material. npm audit zero, pip check passed and PyPI reported zero active advisories for the installed cryptography release. |
 | Build | TypeScript, ESLint and Vite production build passed. The existing Zod annotation warnings remain. |
 | Recovery and limitations | Synthetic portable key restoration and mixed-version rewrap passed. Back up the live registry interactively before storing real data. Reconciliation reports missing or unreferenced items without deleting them. Public upload and authorized download routes remain future work. |
+
+## Phase 05
+
+Phase 04 checkpoint `5544235e25f589b944eab4fc5eab52e1881e5f80` is committed locally. Phase 05 adds the authenticated vault, bounded upload pipeline, local scanner contract and the incremental `20261212_04` schema. See [vault test report](DOCUMENT_VAULT_TEST_REPORT.md).
+
+Phase 05 verification recorded 59 passing backend tests and four passing Edge tests. The permanent PostgreSQL database is at 20261212_04, with API readiness HTTP 200. Live key recovery remains pending owner execution, and a usable ClamAV installation was unavailable. Real uploads therefore remain disabled. Local Phase 05 commit proposed: feat: add secure document vault and file management.

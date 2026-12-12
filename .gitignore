@@ -45,3 +45,11 @@ test-artifacts/
 coverage/
 
 .lifevault/
+
+# LifeVault encrypted recovery exports and local private processing
+*.lvkey
+*.stage
+auth-mail/
+incoming-plaintext/
+verified-plaintext/
+document-keys/

@@ -44,16 +44,16 @@ class EncryptedDocuments:
         self.keys = keys
         self.store = store
 
-    def create_version(self, actor: Actor, document_id: UUID, source, size: int, *, filename: str, mime: str):
+    def create_version(self, actor: Actor, document_id: UUID, source, size: int, *, filename: str, mime: str, version_id: UUID | None = None, note: str = "", scan_status: str = "unverified"):
         try:
-            version = self._create(actor, document_id, source, size, filename, mime)
+            version = self._create(actor, document_id, source, size, filename, mime, version_id, note, scan_status)
         except (EncryptionError, OSError, SQLAlchemyError):
             logger.warning("document_encryption_failed")
             raise
         logger.info("document_encryption_completed")
         return version
 
-    def _create(self, actor, document_id, source, size, filename, mime):
+    def _create(self, actor, document_id, source, size, filename, mime, version_id, note, scan_status):
         if size <= 0 or not 1 <= len(filename) <= 1024 or not 1 <= len(mime) <= 160:
             raise IntegrityError("Invalid document version parameters")
         with self.sessions() as db:
@@ -61,7 +61,7 @@ class EncryptedDocuments:
             doc = OwnedRepository(db, Document, actor.user_id).get(document_id)
             if doc is None or doc.status not in {"pending", "available"}:
                 raise AccessDenied("Document access unavailable")
-        context = Context(actor.user_id, document_id, uuid4())
+        context = Context(actor.user_id, document_id, version_id or uuid4())
         object_id = uuid4()
         digest = self.keys.fingerprint(actor.user_id)
         filename_ciphertext = self.keys.metadata(actor.user_id, context.version, "original_filename", filename.encode("utf-8"))
@@ -80,7 +80,7 @@ class EncryptedDocuments:
                 key_version = self.keys.active()
                 db.add(DocumentVersion(id=context.version, owner_id=actor.user_id, document_id=doc.id,
                     version_number=number+1, storage_object_id=object_id, original_filename_ciphertext=filename_ciphertext,
-                    mime_type=mime, size_bytes=size, ciphertext_size=size+HEADER.size+TAG_SIZE,
+                    mime_type=mime, size_bytes=size, scan_status=scan_status, note_ciphertext=(self.keys.metadata(actor.user_id, context.version, "version_note", note.encode()) if note else None), ciphertext_size=size+HEADER.size+TAG_SIZE,
                     content_lookup_digest=digest.digest(), encryption_nonce=nonce, encryption_status="pending"))
                 db.flush()
                 db.add(DocumentVersionKey(owner_id=actor.user_id, version_id=context.version,

@@ -80,6 +80,42 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "vault",
+        lazy: async () => ({
+          Component: (await import("@/features/vault/pages")).Library,
+        }),
+      },
+      {
+        path: "vault/folders",
+        lazy: async () => ({
+          Component: (await import("@/features/vault/pages")).CollectionsPage,
+        }),
+      },
+      {
+        path: "vault/favourites",
+        lazy: async () => ({
+          Component: (await import("@/features/vault/pages")).FavouritesPage,
+        }),
+      },
+      {
+        path: "vault/recent",
+        lazy: async () => ({
+          Component: (await import("@/features/vault/pages")).RecentPage,
+        }),
+      },
+      {
+        path: "vault/trash",
+        lazy: async () => ({
+          Component: (await import("@/features/vault/pages")).TrashPage,
+        }),
+      },
+      {
+        path: "vault/documents/:id",
+        lazy: async () => ({
+          Component: (await import("@/features/vault/pages")).DocumentPage,
+        }),
+      },
+      {
         path: "profile",
         lazy: async () => ({
           Component: (await import("@/features/auth/account")).ProfilePage,

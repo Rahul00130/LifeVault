@@ -196,7 +196,8 @@ def test_totp_recovery_codes_and_security_activity(workspace):
     assert result["qr_image"].startswith("data:image/svg+xml;base64,")
     assert browser.post("2fa/confirm", {"code": "invalid"}).status_code == 403
     totp = pyotp.TOTP(result["manual_key"])
-    codes = browser.post("2fa/confirm", {"code": totp.now()}).json()["recovery_codes"]
+    setup_code = totp.now()
+    codes = browser.post("2fa/confirm", {"code": setup_code}).json()["recovery_codes"]
     assert len(codes) == 8
     engine = postgres_engine(DB)
     try:
@@ -210,7 +211,7 @@ def test_totp_recovery_codes_and_security_activity(workspace):
     assert browser.post("logout").status_code == 204
     data = login(browser, email).json()
     assert data["status"] == "factor_required"
-    assert browser.post("2fa/challenge", {"challenge": data["challenge"], "code": totp.now()}).status_code == 401
+    assert browser.post("2fa/challenge", {"challenge": data["challenge"], "code": setup_code}).status_code == 401
     assert browser.post("2fa/challenge", {"challenge": data["challenge"], "code": codes[0]}).status_code == 200
     assert browser.post("logout").status_code == 204
     again = login(browser, email).json()

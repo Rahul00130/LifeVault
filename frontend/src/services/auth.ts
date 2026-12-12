@@ -61,7 +61,7 @@ async function raw<T>(path: string, init: RequestInit = {}): Promise<T> {
   return result.json()
 }
 
-async function csrfValue() {
+export async function csrfValue() {
   if (csrf) return csrf
   if (!csrfRequest) {
     csrfRequest = raw<{ csrf: string }>("/auth/csrf")
@@ -112,7 +112,9 @@ function refresh() {
     }
     refreshRequest = (
       navigator.locks
-        ? (async () => { await navigator.locks.request("lifevault-refresh", rotate) })()
+        ? (async () => {
+            await navigator.locks.request("lifevault-refresh", rotate)
+          })()
         : rotate()
     ).finally(() => {
       refreshRequest = undefined

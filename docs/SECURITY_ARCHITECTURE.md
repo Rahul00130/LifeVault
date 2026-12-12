@@ -42,3 +42,7 @@ Phase 03 uses Argon2id password hashes, short-lived access cookies, transactiona
 ## Phase 04
 
 Document encryption uses independent document and account keys. The derived owner fingerprints, encrypted metadata, DPAPI registry, and recovery trust boundaries are recorded in the [cryptographic threat model](CRYPTOGRAPHIC_THREAT_MODEL.md).
+
+## Phase 05
+
+Vault responses use no-store. Staging uses distinct owner-private incoming and verified directories. Uploads block on missing scans. The PDF worker uses Windows Job Object bounds.

@@ -16,3 +16,7 @@ The welcome screen uses a shield/lock mark, subtle gradients, translucent panels
 ## Phase 03
 
 Phase 03 extends the shared pink theme with account routes, responsive authentication forms, focus states, password visibility, and mobile account navigation. Motion respects the reduced-motion preference.
+
+## Phase 05
+
+The Vault adds keyboard-operable native upload and confirmation dialogs, pink surface tokens, responsive grid/list cards and genuine multipart progress. Preview results use raster images. Reduced-motion mode disables skeleton and hover animation.

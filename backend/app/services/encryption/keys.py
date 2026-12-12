@@ -199,6 +199,10 @@ class WindowsKeys:
         owner_key = hmac.digest(self._key("fingerprints"), b"LifeVault/fingerprint/v1/" + owner.bytes, "sha256")
         return hmac.new(owner_key, digestmod=hashlib.sha256)
 
+    def tag_fingerprint(self, owner: UUID, label: str) -> bytes:
+        key = hmac.digest(self._key("fingerprints"), b"LifeVault/tag-label/v1/" + owner.bytes, "sha256")
+        return hmac.digest(key, label.casefold().encode("utf-8"), "sha256")
+
     def metadata(self, owner: UUID, record: UUID, field: str, value: bytes, *, decrypt: bool = False):
         purpose = field.encode("utf-8")
         if not 1 <= len(purpose) <= 64 or len(value) > 1024 * 1024 + 29:

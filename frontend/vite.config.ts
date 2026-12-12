@@ -5,6 +5,7 @@ import { defineConfig } from "vite"
 
 const proxy = {
   "/api/v1/auth": "http://127.0.0.1:8000",
+  "/api/v1/vault": "http://127.0.0.1:8000",
   "/api/v1/users": "http://127.0.0.1:8000",
 }
 const headers = {
@@ -18,8 +19,12 @@ export default defineConfig({
   plugins: [react(), tailwind()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: { host: "127.0.0.1", port: 5173, proxy, headers },
-  preview: { proxy, headers: {
-    ...headers,
-    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:8000; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-  } },
+  preview: {
+    proxy,
+    headers: {
+      ...headers,
+      "Content-Security-Policy":
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:8000; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    },
+  },
 })

@@ -15,9 +15,10 @@ class EncryptedStore:
         self.objects = LocalObjectStore(root / "encrypted")
         self.staging = root / "encryption-stage"
         self.plaintext = root / "verified-plaintext"
+        self.incoming = root / "incoming-plaintext"
 
     def prepare(self):
-        for path in (self.objects.root, self.staging, self.plaintext):
+        for path in (self.objects.root, self.staging, self.plaintext, self.incoming):
             private_directory(path, initialize=not path.exists())
 
     @contextmanager

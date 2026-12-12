@@ -63,6 +63,8 @@ class Document(Owned, Base):
     family_profile_id: Mapped[UUID | None] = mapped_column(Uuid)
     title_ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
     status: Mapped[str] = mapped_column(String(48), server_default="pending")
+    details_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
+    document_date: Mapped[date | None] = mapped_column(Date)
     expires_on: Mapped[date | None] = mapped_column(Date)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(
@@ -81,6 +83,7 @@ class DocumentVersion(Owned, Base):
         ForeignKeyConstraint(("owner_id", "derivative_of_id",), ("lifevault.document_versions.owner_id", "lifevault.document_versions.id",), ondelete="RESTRICT"),
         UniqueConstraint("document_id", "version_number"),
         UniqueConstraint("storage_object_id"),
+        CheckConstraint("scan_status IN ('unverified','clean','synthetic')", name="scan_status"),
         CheckConstraint("version_number > 0", name="version_number_positive"),
         CheckConstraint(
             "(encryption_status = 'legacy' AND ciphertext_size IS NULL) OR "
@@ -98,6 +101,8 @@ class DocumentVersion(Owned, Base):
     version_number: Mapped[int] = mapped_column(Integer)
     storage_object_id: Mapped[UUID] = mapped_column(Uuid)
     original_filename_ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
+    scan_status: Mapped[str] = mapped_column(String(16), server_default="unverified")
+    note_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
     mime_type: Mapped[str] = mapped_column(String(160))
     size_bytes: Mapped[int] = mapped_column(BigInteger)
     encryption_status: Mapped[str] = mapped_column(String(16), server_default="legacy")

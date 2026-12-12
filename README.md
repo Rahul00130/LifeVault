@@ -39,3 +39,7 @@ See [Authentication architecture](docs/AUTHENTICATION_ARCHITECTURE.md) for accou
 ## Phase 04
 
 See [Document encryption architecture](docs/DOCUMENT_ENCRYPTION_ARCHITECTURE.md) for the internal encryption engine and [Key management](docs/KEY_MANAGEMENT.md) for explicit Windows setup.
+
+## Phase 05
+
+The authenticated workspace now links to All documents, Folders, Favourites, Recent and Recycle bin. See [secure upload setup](docs/SECURE_UPLOAD_PIPELINE.md) and [malware scanning](docs/MALWARE_SCANNING_SETUP.md) before enabling live uploads.

@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     local_storage_root: Path = PRIVATE_ROOT / "storage"
     document_key_root: Path | None = None
+    vault_live_uploads: bool = False
+    vault_test_scanner: bool = False
+    vault_clamav_executable: Path | None = None
+    vault_max_file_bytes: int = Field(25 * 1024 * 1024, ge=1024, le=100 * 1024 * 1024)
+    vault_quota_bytes: int = Field(512 * 1024 * 1024, ge=1024, le=64 * 1024**3)
     redis_url: SecretStr | None = None
     s3_endpoint_url: str | None = None
     s3_access_key_id: SecretStr | None = None
@@ -63,6 +68,17 @@ class Settings(BaseSettings):
             keys, storage = self.document_key_root.resolve(), self.local_storage_root.resolve()
             if storage.is_relative_to(keys) or keys.is_relative_to(storage):
                 raise ValueError("Document keys and ciphertext must use separate directories")
+        return self
+
+    @model_validator(mode="after")
+    def guarded_vault_configuration(self):
+        if self.vault_clamav_executable is not None and not self.vault_clamav_executable.is_absolute():
+            raise ValueError("Configure an absolute ClamAV executable path")
+        if self.vault_test_scanner:
+            from sqlalchemy import make_url
+            database = make_url(self.database_url.get_secret_value()).database if self.database_url else None
+            if self.app_env != "test" or not database or not database.startswith("lifevault_test_") or self.vault_live_uploads:
+                raise ValueError("Synthetic scanning requires an isolated test database")
         return self
 
     @field_validator("allowed_origins")

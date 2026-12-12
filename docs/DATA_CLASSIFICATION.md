@@ -142,3 +142,7 @@ Treat password hashes, token digests, TOTP ciphertext, recovery code digests, an
 ## Phase 04
 
 Original filenames and sensitive metadata are restricted encrypted bytes. Owner-scoped lookup fingerprints remain restricted because equality is visible within an owner. Plaintext size, MIME type, expiry dates, ownership IDs and timestamps remain operational.
+
+## Phase 05
+
+Vault descriptions, issuers, titles, file names, folder and tag names, and version notes are encrypted. Category and folder references, upload time, document date, expiry, scanner state and size are operational fields.

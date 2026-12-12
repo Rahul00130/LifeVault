@@ -11,3 +11,8 @@ PyOTP==2.12.5
 psycopg[binary]==3.3.10
 APScheduler==3.11.3
 qrcode==8.2
+
+python-multipart==0.0.34
+Pillow==13.0.0
+pypdf==7.3.1
+pypdfium2==5.15.2

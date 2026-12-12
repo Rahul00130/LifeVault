@@ -18,4 +18,7 @@ def test_live_postgres_and_readiness(tmp_path):
     check_database(settings.database_url.get_secret_value(), verify_native_role=True)
     response = TestClient(create_app(settings)).get("/api/v1/ready")
     assert response.status_code == 200
-    assert response.json()["dependencies"] == {"postgresql": "up", "storage": "up"}
+    dependencies = response.json()["dependencies"]
+    assert dependencies["postgresql"] == dependencies["storage"] == "up"
+    if settings.document_key_root is not None:
+        assert dependencies["document_keys"] == "up"

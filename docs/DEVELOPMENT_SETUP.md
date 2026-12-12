@@ -69,3 +69,7 @@ From the workspace root in the owning Windows account, run `.\.venv\Scripts\pyth
 ## Phase 04
 
 Follow [Key management](KEY_MANAGEMENT.md) to initialize document keys as the Windows owner. Set DOCUMENT_KEY_ROOT in the protected runtime environment to require registry availability for readiness.
+
+## Phase 05
+
+Rerun the document key initializer to prepare the new incoming storage directory. Use synthetic fixtures for development. Follow the [scanner setup](MALWARE_SCANNING_SETUP.md) when provisioning live uploads.

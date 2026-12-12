@@ -15,7 +15,10 @@ from app.models.reminders import NotificationChannel
 REFERENCE = {
     Role: (("member", "Member"), ("administrator", "Administrator")),
     Category: (("invoice", "Invoice"), ("warranty", "Warranty"), ("insurance", "Insurance"),
-               ("certificate", "Certificate"), ("other", "Other")),
+               ("certificate", "Certificate"), ("other", "Other"),
+               ("identity", "Identity"), ("education", "Education"), ("bills", "Bills and invoices"),
+               ("medical", "Medical"), ("vehicle", "Vehicle"), ("finance", "Banking and finance"),
+               ("property", "Property"), ("employment", "Employment"), ("travel", "Travel"), ("personal", "Personal")),
     AssetCategory: (("vehicle", "Vehicle"), ("appliance", "Appliance"), ("electronics", "Electronics"),
                     ("property", "Property"), ("other", "Other")),
     InsuranceType: (("health", "Health"), ("vehicle", "Vehicle"), ("life", "Life"),

@@ -32,3 +32,7 @@ Authentication runs inside the FastAPI modular monolith. The browser uses same-o
 ## Phase 04
 
 The private document engine combines owner-scoped database access, a versioned key provider, encrypted file publication, and protected plaintext staging. See [Document encryption architecture](DOCUMENT_ENCRYPTION_ARCHITECTURE.md).
+
+## Phase 05
+
+The Vault HTTP boundary combines the existing account session and encrypted document services with scoped catalogue, search, upload, versioning and recycle-bin operations.
