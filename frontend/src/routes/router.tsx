@@ -86,6 +86,60 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "assets",
+        lazy: async () => ({
+          Component: (await import("@/features/assets/pages")).AssetsPage,
+        }),
+      },
+      {
+        path: "assets/new",
+        lazy: async () => ({
+          Component: (await import("@/features/assets/pages")).AssetNewPage,
+        }),
+      },
+      {
+        path: "assets/insights",
+        lazy: async () => ({
+          Component: (await import("@/features/assets/pages")).InsightsPage,
+        }),
+      },
+      {
+        path: "assets/:id",
+        lazy: async () => ({
+          Component: (await import("@/features/assets/pages")).AssetDetailPage,
+        }),
+      },
+      {
+        path: "assets/:id/edit",
+        lazy: async () => ({
+          Component: (await import("@/features/assets/pages")).AssetEditPage,
+        }),
+      },
+      {
+        path: "warranties",
+        lazy: async () => ({
+          Component: (await import("@/features/assets/pages")).WarrantiesPage,
+        }),
+      },
+      {
+        path: "warranty-claims",
+        lazy: async () => ({
+          Component: (await import("@/features/assets/pages")).ClaimsPage,
+        }),
+      },
+      {
+        path: "services",
+        lazy: async () => ({
+          Component: (await import("@/features/assets/pages")).ServicesPage,
+        }),
+      },
+      {
+        path: "maintenance",
+        lazy: async () => ({
+          Component: (await import("@/features/assets/pages")).MaintenancePage,
+        }),
+      },
+      {
         path: "vault",
         lazy: async () => ({
           Component: (await import("@/features/vault/pages")).Library,

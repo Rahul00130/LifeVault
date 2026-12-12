@@ -56,3 +56,8 @@ Vault document details link to the OCR workspace. Run `.\scripts\start-ocr-worke
 ## Running native OCR development
 
 PowerShell `.\scripts\start-dev.ps1 -Ocr` starts the frontend, API and OCR worker together after database activation. Use isolated synthetic fixtures while the malware and executable provenance gates are pending. [OCR setup](docs/OCR_ENGINE_SETUP.md)
+
+
+## Asset lifecycle workspace
+
+After signing in, open /app/assets to register or browse assets. Warranties, claims, service, maintenance and recorded costs are available from the same account navigation. Confirmed OCR results can populate a reviewable draft. See the [asset architecture](docs/ASSET_MANAGEMENT_ARCHITECTURE.md) and [test report](docs/ASSET_TEST_REPORT.md).

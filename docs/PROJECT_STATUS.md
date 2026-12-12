@@ -235,3 +235,12 @@ See [OCR tests](OCR_TEST_REPORT.md) and [OCR setup](OCR_ENGINE_SETUP.md).
 **Implemented:** Source-page coordinates for uniquely matched PDF and scanned text, bounded pageable preview with zoom, confidence filtering, execution timestamps and owner queue counts, Hindi labels and Devanagari normalization, aligned invoice tables and encrypted edits, verified-field handoff data, and opt-in native OCR launcher.
 
 **Blocked:** Tesseract installer and installed executable report an Authenticode certificate validity error. The archive digest and file comparisons support integrity. Real OCR remains disabled pending independent publisher validation and native ClamAV. Offline recovery, broad handwriting recognition and complex invoice layouts remain pending.
+
+
+## Phase 07 asset lifecycle
+
+The protected PostgreSQL 19 archive was restored in an isolated database before the owner-approved forward migration. Permanent revision is 20261213_06 with 67 application tables. Existing table row counts and existing asset category records were preserved.
+
+Implemented asset registration and editing, owner-defined categories, bounded library search, archive and restore, verified OCR drafts, secure document links, warranties and claims, service history, maintenance actions, currency-separated cost reporting, estimates, and reminder candidate contracts. The vault scanner and live OCR activation controls remain off. Phase 08 has not started.
+
+See [Phase 07 tests](ASSET_TEST_REPORT.md) for current checks and remaining coverage.

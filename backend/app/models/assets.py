@@ -11,6 +11,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKeyConstraint,
     Index,
+    Integer,
     LargeBinary,
     Numeric,
     String,
@@ -28,22 +29,39 @@ class AssetCategory(CodeReference, Base):
     __tablename__ = "asset_categories"
 
 
+class CustomAssetCategory(Owned, Base):
+    __tablename__ = "custom_asset_categories"
+    __table_args__ = (UniqueConstraint("owner_id", "id"),)
+
+    label_ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
+
+
 class Asset(Owned, Base):
     __tablename__ = "assets"
     __table_args__ = (
         UniqueConstraint("owner_id", "id"),
         Index("ix_assets_owner_page", "owner_id", "created_at", "id"),
+        Index("ix_assets_owner_serial_digest", "owner_id", "serial_digest"),
+        Index("ix_assets_owner_imei_digest", "owner_id", "imei_digest"),
         ForeignKeyConstraint(("category_id",), ("lifevault.asset_categories.id",), ondelete="RESTRICT"),
+        ForeignKeyConstraint(("owner_id", "custom_category_id"), ("lifevault.custom_asset_categories.owner_id", "lifevault.custom_asset_categories.id"), ondelete="RESTRICT"),
         ForeignKeyConstraint(("owner_id", "replacement_asset_id",), ("lifevault.assets.owner_id", "lifevault.assets.id",), ondelete="RESTRICT"),
         CheckConstraint("purchase_price >= 0 AND purchase_price < 'Infinity'::numeric", name="purchase_price_nonnegative"),
         CheckConstraint("currency ~ '^[A-Z]{3}$'", name="currency_code"),
         CheckConstraint("(purchase_price IS NULL) = (currency IS NULL)", name="purchase_price_pair"),
-        CheckConstraint("status IN ('active', 'in_service', 'sold', 'disposed', 'lost', 'replaced')", name="status"),
+        CheckConstraint("status IN ('active', 'in_service', 'sold', 'disposed', 'lost', 'replaced', 'in_storage', 'under_repair', 'damaged', 'retired', 'donated', 'archived')", name="status"),
         CheckConstraint("replacement_asset_id IS NULL OR replacement_asset_id <> id", name="not_self"),
         CheckConstraint("disposed_on >= purchased_on", name="disposed_on_order"),
     )
 
     category_id: Mapped[UUID | None] = mapped_column(Uuid)
+    custom_category_id: Mapped[UUID | None] = mapped_column(Uuid)
+    details_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
+    revision: Mapped[int] = mapped_column(Integer, server_default="1")
+    serial_digest: Mapped[bytes | None] = mapped_column(LargeBinary)
+    imei_digest: Mapped[bytes | None] = mapped_column(LargeBinary)
+    favourite: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     name_ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
     manufacturer_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
     model_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
@@ -91,6 +109,7 @@ class Warranty(Owned, Base):
     asset_id: Mapped[UUID] = mapped_column(Uuid)
     warranty_document_id: Mapped[UUID | None] = mapped_column(Uuid)
     provider_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
+    details_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
     starts_on: Mapped[date | None] = mapped_column(Date)
     expires_on: Mapped[date | None] = mapped_column(Date)
     verification_status: Mapped[str] = mapped_column(String(48), server_default="unverified")
@@ -103,7 +122,7 @@ class WarrantyClaim(Owned, Base):
         UniqueConstraint("owner_id", "id"),
         Index("ix_warranty_claims_owner_page", "owner_id", "created_at", "id"),
         ForeignKeyConstraint(("owner_id", "warranty_id",), ("lifevault.warranties.owner_id", "lifevault.warranties.id",), ondelete="RESTRICT"),
-        CheckConstraint("status IN ('submitted', 'review', 'approved', 'denied', 'closed')", name="status"),
+        CheckConstraint("status IN ('submitted', 'review', 'approved', 'denied', 'closed', 'draft', 'information_required', 'repair', 'replacement', 'cancelled')", name="status"),
         CheckConstraint("closed_at >= submitted_at", name="closed_at_order"),
         Index("ix_warranty_claims_warranty", "owner_id", "warranty_id"),
     )
@@ -154,6 +173,7 @@ class MaintenanceSchedule(Owned, Base):
     recurrence_rule: Mapped[str | None] = mapped_column(String(160))
     active: Mapped[bool] = mapped_column(Boolean, server_default="true")
     label_ciphertext: Mapped[bytes] = mapped_column(LargeBinary)
+    details_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
 
 
 class InsuranceType(CodeReference, Base):

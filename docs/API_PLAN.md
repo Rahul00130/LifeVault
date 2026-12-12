@@ -19,3 +19,8 @@ FastAPI OpenAPI now includes account and current-user operations. See [authentic
 
 The authenticated vault now exposes local OCR status, queue, results, review, retries, reprocessing and correction history under `/api/v1/vault/ocr`. See [OCR API](OCR_API.md).
 
+
+
+## Phase 07 endpoints
+
+The owned lifecycle workspace is implemented under /api/v1/assets. Asset, warranty, claim, service and maintenance routes share the existing session boundary. Confirmed OCR drafts, lookup, financial and reminder candidate contracts are documented in [Asset API](ASSET_MANAGEMENT_API.md).

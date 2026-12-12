@@ -24,3 +24,8 @@ Revision `20261212_05` extends `ocr_jobs` with authorization context, language a
 ## Phase 06.5 permanent activation
 
 Owner approved forward revision 20261212_05 after a PostgreSQL 19 restore drill. The 66 application tables and one revision table retained their pre-migration row counts. The existing OCR background-job foreign key is validated with cascade semantics. Alembic consistency and the restricted runtime role check passed.
+
+
+## Phase 07 asset persistence
+
+Revision 20261213_06 creates one owner-defined category table with a same-owner foreign key. It adds version checking, favourites, recent timestamps, keyed identifier indexes and encrypted metadata to existing tables. It extends allowed asset and claim states without rewriting existing rows. The owner previously approved the permanent forward migration after an isolated backup restore.

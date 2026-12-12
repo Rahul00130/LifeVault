@@ -1,5 +1,6 @@
 from app.api.v1.vault import router as vault_router
 from app.api.v1.ocr import router as ocr_router
+from app.api.v1.assets import router as asset_router
 import logging
 from contextlib import asynccontextmanager
 from http import HTTPStatus
@@ -43,6 +44,7 @@ def create_app(settings: Settings | None = None, auth_settings: AuthSettings | N
     api.include_router(users_router)
     api.include_router(vault_router)
     api.include_router(ocr_router)
+    api.include_router(asset_router)
 
     @api.exception_handler(AuthError)
     async def auth_error(request: Request, exc: AuthError) -> JSONResponse:
@@ -81,7 +83,7 @@ def create_app(settings: Settings | None = None, auth_settings: AuthSettings | N
             )
 
     return RequestContext(CORSMiddleware(
-        api, allow_origins=settings.allowed_origins, allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        api, allow_origins=settings.allowed_origins, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-CSRF-Token"], allow_credentials=True,
         expose_headers=["X-Request-ID", "Retry-After"],
     ))

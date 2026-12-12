@@ -40,3 +40,8 @@ OCR requires an authenticated session, an owned encrypted version and eligible s
 ## Phase 06.5 OCR rollout
 
 Production document recognition stays gated while Authenticode trust and native malware scanning remain unresolved. The Windows owner-only DPAPI database archive was restored into an isolated PostgreSQL 19 environment before the approved permanent migration. Independent offline key and encrypted file storage recovery remain pending. [OCR security](docs/OCR_SECURITY.md)
+
+
+## Phase 07 asset data
+
+The workspace enforces same-owner database relationships and verified sessions. Sensitive asset information uses the existing authenticated metadata encryption. Identifier matching uses scoped keyed digests, and document access stays in the vault. The protected permanent database backup was verified by a disposable restore before the approved upgrade. [Asset security](docs/ASSET_SECURITY.md)

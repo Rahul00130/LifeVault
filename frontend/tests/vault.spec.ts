@@ -228,4 +228,100 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
   await expect(
     page.getByRole("heading", { name: "Correction history" }),
   ).toBeVisible()
+  if (process.env.LIFEVAULT_ASSET_E2E !== "1") return
+  await page
+    .getByRole("link", { name: "Register asset from confirmed result" })
+    .click()
+  await page.getByRole("button", { name: "Load confirmed OCR" }).click()
+  await expect(page.getByText(/Confirmed source loaded/)).toBeVisible()
+  const next = page.getByRole("button", { name: "Continue", exact: true })
+  await next.click()
+  await next.click()
+  await page.getByLabel("Asset name").fill("Synthetic OCR asset")
+  await page.getByLabel("Brand", { exact: true }).fill("Synthetic brand")
+  await next.click()
+  await expect(page.getByLabel("Invoice number")).toHaveValue("E2E-101")
+  await page.getByLabel("Recorded purchase price").fill("100.00")
+  await page.getByLabel("Currency code").fill("INR")
+  await next.click()
+  await page.getByLabel("Warranty type").selectOption("manufacturer")
+  await page.getByLabel("Warranty provider").fill("Synthetic warranty")
+  await page.getByLabel("Start date", { exact: true }).fill("2024-01-31")
+  await page.getByLabel("Confirm warranty start date").check()
+  await page.getByLabel("Duration in months").fill("1")
+  await next.click()
+  await next.click()
+  await page.getByLabel("I confirm these details").check()
+  await page.getByRole("button", { name: "Create asset" }).click()
+  await expect(
+    page.getByRole("heading", { name: "Synthetic OCR asset" }),
+  ).toBeVisible()
+  await page.reload()
+  await expect(
+    page.getByRole("link", { name: "invoice document" }),
+  ).toBeVisible()
+  await page.getByText("Synthetic warranty / expired").click()
+  await expect(page.getByText(/2024-02-29/)).toBeVisible()
+  await page.getByLabel("Issue", { exact: true }).fill("Fictional power issue")
+  await page.getByRole("button", { name: "Record claim" }).click()
+  await expect(
+    page.getByText("Fictional power issue", { exact: true }),
+  ).toBeVisible()
+  await page.getByText("Add service record", { exact: true }).click()
+  await page.getByLabel("Service type").selectOption("warranty")
+  await page.getByLabel("Service date", { exact: true }).fill("2025-05-01")
+  await page
+    .getByLabel("Service provider", { exact: true })
+    .fill("Synthetic centre")
+  await page.getByLabel("Recorded total", { exact: true }).fill("0")
+  await page
+    .locator("details")
+    .filter({ has: page.getByText("Add service record", { exact: true }) })
+    .getByLabel("Currency code", { exact: true })
+    .fill("INR")
+  await page.getByRole("button", { name: "Save service", exact: true }).click()
+  await expect(page.getByText(/2025-05-01.*Synthetic centre/)).toBeVisible()
+  await page.getByText("Schedule maintenance", { exact: true }).click()
+  await page.getByLabel("Maintenance title").fill("Synthetic maintenance")
+  await page.getByLabel("Due date", { exact: true }).fill("2025-01-31")
+  await page
+    .getByRole("combobox", { name: "Recurrence", exact: true })
+    .selectOption("months")
+  await page.getByRole("button", { name: "Save maintenance schedule" }).click()
+  await page.getByText(/Synthetic maintenance.*2025-01-31/).click()
+  await page
+    .getByRole("combobox", { name: "Maintenance action", exact: true })
+    .selectOption("complete")
+  await page.getByLabel("Action or reschedule date").fill("2025-01-31")
+  await page.getByRole("button", { name: "Apply maintenance action" }).click()
+  await expect(
+    page.getByText(/Synthetic maintenance.*2025-02-28/),
+  ).toBeVisible()
+  await page.getByRole("link", { name: "Edit asset", exact: true }).click()
+  await next.click()
+  await page.getByLabel("Asset name").fill("Updated synthetic asset")
+  await next.click()
+  await next.click()
+  await page.getByLabel("I confirm these details").check()
+  await page.getByRole("button", { name: "Save asset" }).click()
+  await expect(
+    page.getByRole("heading", { name: "Updated synthetic asset" }),
+  ).toBeVisible()
+  await page.getByRole("link", { name: "Assets", exact: true }).first().click()
+  await page.getByLabel("Search assets").fill("Updated synthetic")
+  await page.getByRole("button", { name: "Apply filters" }).click()
+  await page.getByRole("button", { name: "List view" }).click()
+  await expect(
+    page.getByRole("link", { name: "Updated synthetic asset" }),
+  ).toBeVisible()
+  await page.getByRole("link", { name: "Register asset", exact: true }).click()
+  await next.click()
+  await next.click()
+  await page.getByLabel("Asset name").fill("Synthetic manual asset")
+  for (let step = 0; step < 4; step++) await next.click()
+  await page.getByLabel("I confirm these details").check()
+  await page.getByRole("button", { name: "Create asset" }).click()
+  await expect(
+    page.getByRole("heading", { name: "Synthetic manual asset" }),
+  ).toBeVisible()
 })

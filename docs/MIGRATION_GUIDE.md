@@ -78,3 +78,8 @@ The protected archive is at `%LOCALAPPDATA%\LifeVault\database-backups\phase065-
 After authenticating the archive and listing its contents, PostgreSQL 19 pg_restore loaded it into a fresh disposable database in a separate loopback-only cluster. All 66 application tables and the version table, all table row counts, 868 constraints and 266 indexes matched revision 20261212_04. Comparison normalized equivalent array casts in PostgreSQL-deparsed CHECK and partial index expressions. The owner then approved transactionally applying only 20261212_05 through the restricted migration role. The permanent post-upgrade inventory preserved all table counts, the OCR cascade was validated, and Alembic reported no drift.
 
 For recovery, keep the permanent database in place while inspecting the failed transaction or creating an isolated recovery target. Restore and verify a fresh disposable database first. The current local DPAPI archive depends on the Windows owner profile. Keep independent offline database, document key and encrypted document storage backups as separate recovery inputs.
+
+
+## Phase 07 forward migration
+
+A custom-format archive of the complete LifeVault schema at revision 20261212_05 was sealed with CurrentUser DPAPI at `%LOCALAPPDATA%\LifeVault\database-backups\phase07-postgresql19.lvpg`. Its encrypted SHA-256 is `df63163468aa00ab3a3182d0fdb8ea58a6afd0c73d5c1091f3790f532f49a8c2`. A separate PostgreSQL 19 restore matched all row counts, 870 constraints and 266 indexes. The permanent 20261213_06 forward migration was explicitly approved and passed Alembic consistency and restricted-role checks. Verify recovery in a disposable database, retaining the permanent database in place.

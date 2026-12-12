@@ -662,6 +662,20 @@ export function OcrPage() {
       {job?.review && (
         <section className="vault-pane">
           <h2>Correction history</h2>
+          {job.review_status === "verified" &&
+            [
+              "purchase_invoice",
+              "tax_invoice",
+              "shopping_bill",
+              "warranty",
+            ].includes(job.review?.classification ?? "") && (
+              <Link
+                className="lv-secondary"
+                to={`/app/assets/new?ocr=${job.id}`}
+              >
+                Register asset from confirmed result
+              </Link>
+            )}
           {history.isPending && <p role="status">Loading review history…</p>}
           {history.error && <p role="alert">{failure(history.error)}</p>}
           {history.data?.map((entry) => (

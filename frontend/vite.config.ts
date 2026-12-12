@@ -6,6 +6,7 @@ import { defineConfig } from "vite"
 const proxy = {
   "/api/v1/auth": "http://127.0.0.1:8000",
   "/api/v1/vault": "http://127.0.0.1:8000",
+  "/api/v1/assets": "http://127.0.0.1:8000",
   "/api/v1/users": "http://127.0.0.1:8000",
 }
 const headers = {

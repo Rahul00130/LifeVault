@@ -1,0 +1,64 @@
+.lv-asset-grid,
+.lv-asset-list,
+.lv-asset-form-grid,
+.lv-asset-data {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.lv-asset-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.lv-asset-list {
+  grid-template-columns: 1fr;
+}
+.lv-asset-form-grid,
+.lv-asset-data {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.lv-asset-card {
+  background: linear-gradient(
+    145deg,
+    var(--vault-surface),
+    var(--vault-accent)
+  );
+  min-width: 0;
+}
+.lv-asset-data dt {
+  font-weight: 650;
+}
+.lv-asset-data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lv-asset-checkbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.5rem;
+}
+.lv-asset-checkbox input {
+  width: auto !important;
+}
+.lv-asset-loading {
+  min-height: 5rem;
+  display: grid;
+  align-items: center;
+}
+.lv-assets-page details form {
+  margin-block: 1rem;
+}
+.lv-assets-page details summary {
+  cursor: pointer;
+  color: var(--vault-ink);
+}
+.lv-assets-page textarea {
+  width: 100%;
+  min-height: 5rem;
+}
+.lv-asset-image {
+  display: block;
+  max-width: min(100%, 18rem);
+  max-height: 12rem;
+  object-fit: contain;
+}
