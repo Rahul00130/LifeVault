@@ -29,3 +29,7 @@ Owner approved forward revision 20261212_05 after a PostgreSQL 19 restore drill.
 ## Phase 07 asset persistence
 
 Revision 20261213_06 creates one owner-defined category table with a same-owner foreign key. It adds version checking, favourites, recent timestamps, keyed identifier indexes and encrypted metadata to existing tables. It extends allowed asset and claim states without rewriting existing rows. The owner previously approved the permanent forward migration after an isolated backup restore.
+
+Revision `20261213_07` adds `budgets` and `insurance_claims`, extends finance records with encrypted metadata and adds cash-ledger provenance constraints. See [finance ledger](FINANCIAL_SOURCE_OF_TRUTH.md).
+
+Permanent revision `20261213_07` adds two application tables. The existing reminders and reminder rules tables support custom financial deadlines. Existing encrypted budget metadata supports user warning percentages. These features require no additional DDL.

@@ -1,0 +1,5 @@
+# Financial API
+
+All endpoints are under `/api/v1/finance`. GET `catalog`, `reports`, `calendar` and `export` expose owner-scoped reference data or views. `reports`, `calendar` and `export` take `start` and `end`, and validate the interval. GET, POST and PUT for bills, subscriptions, insurance, claims, expenses and budgets provide lists, creation and updates. Each record type also supports a record read and an archive action. Nested operations handle bill recurrence, bill/subscription payments and voids, expense adjustments, insurance renewals and confirmed premium payments. POST `ocr-draft` reads verified OCR fields. POST `matches` identifies candidates for manual review. See OpenAPI for exact schemas and routes.
+
+The `/subscription-insights` endpoint accepts repeated `selected` UUID parameters and optional `horizon` days. `/deadlines` supports list and creation. `/deadlines/{identifier}` supports read, edit and removal using an optimistic revision. Calendar month and agenda views use the same date-range endpoint.

@@ -676,6 +676,19 @@ export function OcrPage() {
                 Register asset from confirmed result
               </Link>
             )}
+          {job.review_status === "verified" &&
+            [
+              "purchase_invoice",
+              "tax_invoice",
+              "shopping_bill",
+              "service_invoice",
+              "medical",
+              "subscription",
+            ].includes(job.review?.classification ?? "") && (
+              <Link className="lv-secondary" to={`/app/expenses?ocr=${job.id}`}>
+                Review an expense from confirmed OCR
+              </Link>
+            )}
           {history.isPending && <p role="status">Loading review history…</p>}
           {history.error && <p role="alert">{failure(history.error)}</p>}
           {history.data?.map((entry) => (

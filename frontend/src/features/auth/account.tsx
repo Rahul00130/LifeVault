@@ -107,6 +107,7 @@ export function AccountShell() {
     ["warranty-claims", "Warranty claims", Files],
     ["services", "Service history", Activity],
     ["maintenance", "Maintenance", Clock3],
+    ["finance", "Finance", Clock3],
     ["profile", "Profile", UserRound],
     ["security", "Security", ShieldCheck],
     ["sessions", "Sessions", Monitor],

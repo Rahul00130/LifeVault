@@ -67,6 +67,9 @@ else:
                     raise RuntimeError("Migration login must own the lifevault schema and have restricted cluster privileges.")
                 connection.execute(text("SET LOCAL lock_timeout = '5s'"))
                 connection.execute(text("SELECT pg_advisory_xact_lock(202602, 1)"))
+                preflight = context.config.attributes.get("preflight")
+                if preflight is not None:
+                    preflight(connection)
                 context.run_migrations()
     finally:
         engine.dispose()

@@ -244,3 +244,15 @@ The protected PostgreSQL 19 archive was restored in an isolated database before 
 Implemented asset registration and editing, owner-defined categories, bounded library search, archive and restore, verified OCR drafts, secure document links, warranties and claims, service history, maintenance actions, currency-separated cost reporting, estimates, and reminder candidate contracts. The vault scanner and live OCR activation controls remain off. Phase 08 has not started.
 
 See [Phase 07 tests](ASSET_TEST_REPORT.md) for current checks and remaining coverage.
+
+## Phase 08 personal finance
+
+See [finance test report](FINANCIAL_TEST_REPORT.md) for verification and activation status. ClamAV and live OCR gate requirements still apply.
+
+Core finance workflows and the disposable migration were verified in Phase 08. That checkpoint recorded 89 backend passes and two native ClamAV skips. Four Edge workflows passed across the full run and a targeted retry. The permanent rollout is recorded below.
+
+## Phase 08.5 permanent finance rollout
+
+Owner-approved forward migration `20261213_07` applied on PostgreSQL 19. The fresh archive restored independently and its UTC-normalized row fingerprints matched the permanent database under write locks. Application table count is 69, with 920 constraints and 277 indexes. Existing non-reference table row counts were preserved. Seed replay, restricted grants and Alembic consistency passed. Additional finance verification is tracked in the finance test report.
+
+The finance workspace includes a keyboard-operable month grid, deadline editing and recurrence, per-currency subscription projections and savings, and customizable budget warning candidates. Serial verification passed 92 backend tests and four Edge workflows. Two native ClamAV tests remain skipped. The Phase 09 reminder contract is documented and delivery remains a future phase.

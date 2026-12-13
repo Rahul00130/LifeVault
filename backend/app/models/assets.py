@@ -202,10 +202,12 @@ class InsurancePolicy(Owned, Base):
     premium: Mapped[Decimal] = mapped_column(Numeric(19, 4))
     currency: Mapped[str] = mapped_column(String(3))
     starts_on: Mapped[date] = mapped_column(Date)
-    expires_on: Mapped[date] = mapped_column(Date)
+    expires_on: Mapped[date | None] = mapped_column(Date)
     renewal_on: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(48), server_default="active")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    details_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
+    revision: Mapped[int] = mapped_column(Integer, server_default="1")
 
 
 class InsuranceDocument(Owned, Base):
@@ -245,3 +247,4 @@ class InsuranceRenewal(Owned, Base):
     premium: Mapped[Decimal] = mapped_column(Numeric(19, 4))
     currency: Mapped[str] = mapped_column(String(3))
     status: Mapped[str] = mapped_column(String(48), server_default="pending")
+    details_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)

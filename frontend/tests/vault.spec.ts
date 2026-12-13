@@ -225,6 +225,38 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
   await invoice.getByLabel("Value", { exact: true }).fill("E2E-101")
   await page.getByRole("button", { name: "Approve review" }).click()
   await expect(page.getByText("Review verified")).toBeVisible()
+  if (process.env.LIFEVAULT_FINANCE_E2E === "1") {
+    const reviewUrl = page.url()
+    await page.goto("/app/bills")
+    await page.getByLabel("Title", { exact: true }).fill("Synthetic power bill")
+    await page
+      .getByRole("combobox", { name: "Category", exact: true })
+      .selectOption({ label: "Electricity" })
+    await page.getByLabel("Amount", { exact: true }).fill("100.50")
+    await page.getByLabel("Currency code").fill("INR")
+    await page.getByLabel("Due on").fill("2024-01-31")
+    await page.getByRole("button", { name: "Create record" }).click()
+    await page.getByRole("link", { name: "Synthetic power bill" }).click()
+    await page.getByText("Record payment", { exact: true }).click()
+    const payment = page
+      .locator("details[open]")
+      .filter({ hasText: "Record payment" })
+    await payment.getByLabel("Amount", { exact: true }).fill("30.25")
+    await payment.getByLabel("Paid on").fill("2024-01-31")
+    await payment
+      .getByRole("combobox", { name: "Category" })
+      .selectOption({ label: "Housing" })
+    await payment.getByRole("button", { name: "Save payment" }).click()
+    await expect(page.getByText(/Outstanding 70\.2500/)).toBeVisible()
+    await page.getByRole("link", { name: "Analytics" }).click()
+    await page.getByLabel("From").fill("2024-01-01")
+    await page.getByLabel("Through").fill("2024-02-01")
+    await expect(
+      page.getByText("30.2500", { exact: true }).first(),
+    ).toBeVisible()
+    await page.goto(reviewUrl)
+    await expect(page.getByText("Review verified")).toBeVisible()
+  }
   await expect(
     page.getByRole("heading", { name: "Correction history" }),
   ).toBeVisible()

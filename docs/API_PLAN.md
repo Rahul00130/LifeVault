@@ -24,3 +24,9 @@ The authenticated vault now exposes local OCR status, queue, results, review, re
 ## Phase 07 endpoints
 
 The owned lifecycle workspace is implemented under /api/v1/assets. Asset, warranty, claim, service and maintenance routes share the existing session boundary. Confirmed OCR drafts, lookup, financial and reminder candidate contracts are documented in [Asset API](ASSET_MANAGEMENT_API.md).
+
+## Finance
+
+`/api/v1/finance` supports recorded obligations, confirmed cash transactions and owner-scoped reports. See [finance API](FINANCIAL_API.md) and generated OpenAPI for the route contract.
+
+Phase 08.5 extends finance with subscription insights, custom deadline CRUD and reminder candidate aggregation. See the [reminder integration contract](REMINDER_INTEGRATION_CONTRACT.md).

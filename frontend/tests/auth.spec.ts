@@ -105,7 +105,11 @@ test("real account lifecycle, profile, rotation, recovery and authenticator", as
   )
   await page.getByRole("button", { name: "Sign out", exact: true }).click()
   await page.getByRole("link", { name: "Forgot password?" }).click()
-  await page.getByLabel("Email address").fill(email)
+  const reset = page.getByRole("region", { name: "Reset your password" })
+  await expect(
+    reset.getByRole("heading", { name: "Reset your password" }),
+  ).toBeVisible()
+  await reset.getByLabel("Email address").fill(email)
   await page.getByRole("button", { name: "Request reset link" }).click()
   await expect(page.getByRole("status")).toHaveText(/reset email was requested/)
   await page.goto(

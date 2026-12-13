@@ -61,3 +61,9 @@ PowerShell `.\scripts\start-dev.ps1 -Ocr` starts the frontend, API and OCR worke
 ## Asset lifecycle workspace
 
 After signing in, open /app/assets to register or browse assets. Warranties, claims, service, maintenance and recorded costs are available from the same account navigation. Confirmed OCR results can populate a reviewable draft. See the [asset architecture](docs/ASSET_MANAGEMENT_ARCHITECTURE.md) and [test report](docs/ASSET_TEST_REPORT.md).
+
+## Personal finance
+
+The authenticated `/app/finance` workspace covers insurance, bills, subscriptions, expenses and budgets. Read the [finance architecture](docs/FINANCIAL_ARCHITECTURE.md) and [development setup](docs/DEVELOPMENT_SETUP.md).
+
+The finance calendar offers month and agenda views, and the subscriptions workspace estimates hypothetical savings. The local finance schema uses revision `20261213_07`.

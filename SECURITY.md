@@ -45,3 +45,7 @@ Production document recognition stays gated while Authenticode trust and native 
 ## Phase 07 asset data
 
 The workspace enforces same-owner database relationships and verified sessions. Sensitive asset information uses the existing authenticated metadata encryption. Identifier matching uses scoped keyed digests, and document access stays in the vault. The protected permanent database backup was verified by a disposable restore before the approved upgrade. [Asset security](docs/ASSET_SECURITY.md)
+
+Financial descriptions and references use the existing owner-bound encryption boundary. Operational amounts, dates and relationships remain queryable in PostgreSQL. CSV exports contain private data. See [financial security](docs/FINANCIAL_SECURITY.md).
+
+Deadline descriptions and budget warning settings use owner-scoped encrypted metadata. The permanent finance rollout used a fresh DPAPI backup, restored row comparison and write-blocking database locks. Existing upload and live OCR gates require the separate native scanner and publisher trust prerequisites.

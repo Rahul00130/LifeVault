@@ -91,6 +91,48 @@ export const router = createBrowserRouter([
           Component: (await import("@/features/assets/pages")).AssetsPage,
         }),
       },
+      ...["deadlines", "deadlines/:id"].map((path) => ({
+        path,
+        lazy: async () => ({
+          Component: (await import("@/features/finance/deadlines"))
+            .DeadlinePage,
+        }),
+      })),
+      ...[
+        "finance",
+        "finance/analytics",
+        "finance/reports",
+        "finance/calendar",
+        "calendar",
+      ].map((path) => ({
+        path,
+        lazy: async () => ({
+          Component: (await import("@/features/finance/overview"))
+            .FinanceOverview,
+        }),
+      })),
+      ...(
+        [
+          "bills",
+          "subscriptions",
+          "insurance",
+          "expenses",
+          "claims",
+          "budgets",
+        ] as const
+      ).flatMap((kind) =>
+        [
+          kind,
+          kind + "/:id",
+          ...(kind === "claims" ? ["insurance/claims"] : []),
+        ].map((path) => ({
+          path,
+          lazy: async () => {
+            const { Workspace } = await import("@/features/finance/pages")
+            return { Component: () => <Workspace key={kind} kind={kind} /> }
+          },
+        })),
+      ),
       {
         path: "assets/new",
         lazy: async () => ({

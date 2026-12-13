@@ -91,3 +91,9 @@ Run `.\scripts\start-dev.ps1 -Ocr` from the repository root to start the backend
 ## Phase 07 assets
 
 From the Windows repository root, run `.\scripts\start-dev.ps1`, or `.\scripts\start-dev.ps1 -Ocr` for the optional worker. Open /app/assets after signing in. The schema must include 20261213_06. Use a distinct disposable PostgreSQL database, synthetic scanner and synthetic keys when exercising the optional browser OCR and asset flow. Set LIFEVAULT_ASSET_E2E=1 together with the existing vault and OCR browser flags.
+
+## Phase 08 finance
+
+Finance endpoints require schema revision `20261213_07`. From the repository root run `.\scripts\start-dev.ps1` and open `http://127.0.0.1:5173/app/finance` after signing in. Follow the approval and backup workflow before applying the revision to the permanent database. Use an isolated database and synthetic fixtures for integration and browser tests.
+
+The permanent native database has finance revision `20261213_07`. Start LifeVault with `./scripts/start-dev.ps1` from PowerShell and use `/app/finance`, `/app/deadlines`, and `/app/finance/calendar` after signing in.
