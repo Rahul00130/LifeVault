@@ -49,3 +49,5 @@ The workspace enforces same-owner database relationships and verified sessions. 
 Financial descriptions and references use the existing owner-bound encryption boundary. Operational amounts, dates and relationships remain queryable in PostgreSQL. CSV exports contain private data. See [financial security](docs/FINANCIAL_SECURITY.md).
 
 Deadline descriptions and budget warning settings use owner-scoped encrypted metadata. The permanent finance rollout used a fresh DPAPI backup, restored row comparison and write-blocking database locks. Existing upload and live OCR gates require the separate native scanner and publisher trust prerequisites.
+
+Reminder titles, notes, settings and notification payloads use the existing owner-bound encryption boundary. The delivery queue retains sanitized statuses and does not automatically repeat ambiguous external submissions. Desktop and external email notifications use generic previews. See [Notification security](docs/NOTIFICATION_SECURITY.md).

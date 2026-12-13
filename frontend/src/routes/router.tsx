@@ -85,6 +85,31 @@ export const router = createBrowserRouter([
           Component: (await import("@/features/ocr/pages")).OcrPage,
         }),
       },
+      ...["reminders", "reminders/calendar"].map((path) => ({
+        path,
+        lazy: async () => ({
+          Component: (await import("@/features/reminders/pages")).ReminderPage,
+        }),
+      })),
+      ...["reminders/new", "reminders/:id"].map((path) => ({
+        path,
+        lazy: async () => ({
+          Component: (await import("@/features/reminders/pages"))
+            .ReminderEditor,
+        }),
+      })),
+      ...(
+        [
+          ["notifications", "NotificationPage"],
+          ["notifications/settings", "NotificationSettings"],
+          ["notifications/history", "NotificationHistory"],
+        ] as const
+      ).map(([path, name]) => ({
+        path,
+        lazy: async () => ({
+          Component: (await import("@/features/reminders/notifications"))[name],
+        }),
+      })),
       {
         path: "assets",
         lazy: async () => ({

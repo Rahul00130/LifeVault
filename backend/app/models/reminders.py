@@ -115,6 +115,7 @@ class Notification(Owned, Base):
     payload_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     dedupe_key: Mapped[UUID] = mapped_column(Uuid)
 
 
@@ -130,6 +131,7 @@ class NotificationPreference(Owned, Base):
     channel_id: Mapped[UUID] = mapped_column(Uuid)
     notification_type: Mapped[str] = mapped_column(String(48))
     enabled: Mapped[bool] = mapped_column(Boolean, server_default="true")
+    settings_ciphertext: Mapped[bytes | None] = mapped_column(LargeBinary)
 
 
 class NotificationDeliveryAttempt(Owned, Base):

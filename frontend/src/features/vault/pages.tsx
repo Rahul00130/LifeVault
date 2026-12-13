@@ -1,3 +1,4 @@
+import { SourceReminderLink } from "@/features/reminders/source-link"
 import { activationLabel } from "./client"
 import { useEffect, useState, type FormEvent } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
@@ -805,6 +806,7 @@ export function DocumentPage() {
         <div>
           <p className="lv-kicker">Encrypted document</p>
           <h1>{detail.title}</h1>
+          <SourceReminderLink type="document" id={detail.id} />
           <p>
             {sizeLabel(detail.size)} · Version {detail.version} · Updated{" "}
             {dateLabel(detail.updated_at)}

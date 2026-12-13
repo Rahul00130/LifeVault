@@ -30,3 +30,5 @@ The owned lifecycle workspace is implemented under /api/v1/assets. Asset, warran
 `/api/v1/finance` supports recorded obligations, confirmed cash transactions and owner-scoped reports. See [finance API](FINANCIAL_API.md) and generated OpenAPI for the route contract.
 
 Phase 08.5 extends finance with subscription insights, custom deadline CRUD and reminder candidate aggregation. See the [reminder integration contract](REMINDER_INTEGRATION_CONTRACT.md).
+
+Phase 09 adds reminder, occurrence and notification resources. See [Reminder and notification API](REMINDER_NOTIFICATION_API.md).

@@ -33,3 +33,5 @@ Revision 20261213_06 creates one owner-defined category table with a same-owner 
 Revision `20261213_07` adds `budgets` and `insurance_claims`, extends finance records with encrypted metadata and adds cash-ledger provenance constraints. See [finance ledger](FINANCIAL_SOURCE_OF_TRUTH.md).
 
 Permanent revision `20261213_07` adds two application tables. The existing reminders and reminder rules tables support custom financial deadlines. Existing encrypted budget metadata supports user warning percentages. These features require no additional DDL.
+
+Phase 09 revision `20261213_08` extends existing notification tables with encrypted preference settings and a notification archive timestamp. Occurrences, deduplication and delivery attempts reuse existing owner-qualified relationships. The migration is forward compatible with existing rows and does not add tables.

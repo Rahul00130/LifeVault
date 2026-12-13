@@ -67,3 +67,5 @@ After signing in, open /app/assets to register or browse assets. Warranties, cla
 The authenticated `/app/finance` workspace covers insurance, bills, subscriptions, expenses and budgets. Read the [finance architecture](docs/FINANCIAL_ARCHITECTURE.md) and [development setup](docs/DEVELOPMENT_SETUP.md).
 
 The finance calendar offers month and agenda views, and the subscriptions workspace estimates hypothetical savings. The local finance schema uses revision `20261213_07`.
+
+The reminder calendar and notification centre are available after Phase 09 schema activation. Run `./scripts/start-dev.ps1 -Reminders` to start the native scheduler and delivery worker alongside the application.

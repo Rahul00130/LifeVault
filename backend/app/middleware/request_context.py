@@ -30,7 +30,7 @@ class RequestContext:
                 headers["Referrer-Policy"] = "no-referrer"
                 headers["Cache-Control"] = "no-store"
                 headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-                if scope["path"].startswith(("/api/v1/auth", "/api/v1/users/me", "/api/v1/vault", "/api/v1/assets", "/api/v1/finance")):
+                if scope["path"].startswith(("/api/v1/auth", "/api/v1/users/me", "/api/v1/vault", "/api/v1/assets", "/api/v1/finance", "/api/v1/reminders", "/api/v1/reminder-occurrences", "/api/v1/notifications")):
                     headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
                 logger.info("request_completed", extra={
                     "request_id": request_id, "method": scope["method"],

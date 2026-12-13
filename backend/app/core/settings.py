@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     ocr_tessdata_directory: Path | None = None
     ocr_max_pages: int = Field(12, ge=1, le=12)
     ocr_live_processing: bool = False
+    reminder_smtp_enabled: bool = False
 
     @field_validator("ocr_tesseract_executable", "ocr_tessdata_directory")
     @classmethod

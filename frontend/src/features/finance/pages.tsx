@@ -1,3 +1,4 @@
+import { SourceReminderLink } from "@/features/reminders/source-link"
 import { useState, type FormEvent } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useParams, useSearchParams } from "react-router"
@@ -279,6 +280,7 @@ export function Workspace({ kind }: { kind: Kind }) {
           {entry && (
             <div className="finance-card">
               <h2>Record details</h2>
+              <SourceReminderLink type={kind} id={entry.id} />
               {document?.document_id &&
                 (document.available ? (
                   <p>

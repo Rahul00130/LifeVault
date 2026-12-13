@@ -1,0 +1,3 @@
+# Notification security
+
+The existing owner-bound metadata key encrypts personal titles, descriptions, notes, source overrides and notification payloads. Scheduling timestamps, recurrence markers, status, retry codes, channel references and owner IDs remain queryable. Email and desktop text are generic. The browser uses authorized relative navigation. Old or completed sources are checked before delivery. The outbox records interrupted claims as unknown and never automatically resends them. Explicit negative provider responses and pre-transmission connectivity failures can retry with bounded backoff. No credentials or message bodies enter operational logs.

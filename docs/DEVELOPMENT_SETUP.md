@@ -97,3 +97,7 @@ From the Windows repository root, run `.\scripts\start-dev.ps1`, or `.\scripts\s
 Finance endpoints require schema revision `20261213_07`. From the repository root run `.\scripts\start-dev.ps1` and open `http://127.0.0.1:5173/app/finance` after signing in. Follow the approval and backup workflow before applying the revision to the permanent database. Use an isolated database and synthetic fixtures for integration and browser tests.
 
 The permanent native database has finance revision `20261213_07`. Start LifeVault with `./scripts/start-dev.ps1` from PowerShell and use `/app/finance`, `/app/deadlines`, and `/app/finance/calendar` after signing in.
+
+To start dedicated reminder processing after applying `20261213_08`, run `./scripts/start-dev.ps1 -Reminders`. Without the switch, the API and frontend start normally. Email delivery defaults to private capture. Keep `REMINDER_SMTP_ENABLED=false` unless external delivery has been explicitly configured and approved.
+
+The local permanent database is now at `20261213_08`. The Windows reminder launcher starts the frontend, API, scheduler and delivery worker. OCR remains opt-in. Use Ctrl+C in the launcher terminal for graceful shutdown. See [scheduler operations](SCHEDULER_OPERATIONS.md) for worker status and coordination details.

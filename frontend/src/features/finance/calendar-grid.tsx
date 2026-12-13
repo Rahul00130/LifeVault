@@ -10,6 +10,7 @@ export type FinanceEvent = {
   status: string
   currency: string
   amount: string
+  link?: string
 }
 export function CalendarGrid({
   start,
@@ -108,7 +109,7 @@ export function CalendarGrid({
         <ul>
           {matches.get(active)?.map((event) => (
             <li key={event.id + event.event}>
-              <Link to={"/app/" + event.type + "/" + event.id}>
+              <Link to={event.link ?? "/app/" + event.type + "/" + event.id}>
                 {event.title}
               </Link>
               <span>

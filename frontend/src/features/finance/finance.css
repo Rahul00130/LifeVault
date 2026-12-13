@@ -122,3 +122,33 @@
 .finance-calendar small {
   min-height: 1em;
 }
+.lv-notification-bell {
+  position: relative;
+}
+.lv-notification-bell summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+.lv-notification-bell summary::-webkit-details-marker {
+  display: none;
+}
+.lv-notification-bell > section {
+  position: absolute;
+  z-index: 50;
+  inset-inline-end: 0;
+  top: 100%;
+  width: min(24rem, 85vw);
+  max-height: 65vh;
+  overflow: auto;
+  color: #180c24;
+  background: #fff0f6;
+}
+[data-theme="dark"] .lv-notification-bell > section {
+  color: #fff0f6;
+  background: #180c24;
+}

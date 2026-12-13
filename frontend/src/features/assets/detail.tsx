@@ -1,3 +1,4 @@
+import { SourceReminderLink } from "@/features/reminders/source-link"
 import { useState } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
@@ -198,6 +199,7 @@ export function AssetDetailPage() {
   return (
     <main className="vault-page lv-assets-page">
       <Header title={row.name}>
+        <SourceReminderLink type="asset" id={row.id} />
         <div className="vault-actions">
           <Link className="lv-primary" to={`/app/assets/${row.id}/edit`}>
             Edit asset

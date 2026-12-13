@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto"
+import { spawn } from "node:child_process"
+import { fileURLToPath } from "node:url"
 import { readdir, readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { expect, test } from "@playwright/test"
@@ -356,4 +358,71 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
   await expect(
     page.getByRole("heading", { name: "Synthetic manual asset" }),
   ).toBeVisible()
+  if (process.env.LIFEVAULT_REMINDER_E2E === "1") {
+    const executable =
+      process.platform === "win32"
+        ? "../../.venv/Scripts/python.exe"
+        : "../../.venv/bin/python"
+    const worker = spawn(
+      fileURLToPath(new URL(executable, import.meta.url)),
+      ["-m", "app.workers.reminders", "schedule"],
+      {
+        cwd: fileURLToPath(new URL("../../backend", import.meta.url)),
+        env: { ...process.env, REMINDER_SMTP_ENABLED: "false" },
+        stdio: "inherit",
+      },
+    )
+    try {
+      await page.goto("/app/notifications/settings")
+      await page.getByLabel("Quiet hours start").fill("22:00")
+      await page.getByLabel("Quiet hours end").fill("07:00")
+      const saved = page.waitForResponse(
+        (response) =>
+          response.url().endsWith("/api/v1/notifications/preferences") &&
+          response.request().method() === "PUT",
+      )
+      await page
+        .getByRole("button", { name: "Save notification settings" })
+        .click()
+      expect((await saved).ok()).toBeTruthy()
+      await page.reload()
+      await expect(page.getByLabel("Quiet hours start")).toHaveValue("22:00")
+      await page.goto("/app/reminders/new")
+      await page
+        .getByLabel("Title", { exact: true })
+        .fill("Synthetic scheduled reminder")
+      const yesterday = new Date(Date.now() - 86400000)
+        .toISOString()
+        .slice(0, 10)
+      await page.getByLabel("Due date", { exact: true }).fill(yesterday)
+      await page.getByLabel("Due time").fill("01:00")
+      await page.getByRole("button", { name: "Create reminder" }).click()
+      await expect(
+        page.getByRole("heading", { name: "Synthetic scheduled reminder" }),
+      ).toBeVisible()
+      await page.reload()
+      await expect(
+        page.getByRole("heading", { name: "Synthetic scheduled reminder" }),
+      ).toBeVisible()
+      await page.goto("/app/notifications")
+      await expect(
+        page.getByText("Synthetic scheduled reminder", { exact: true }).first(),
+      ).toBeVisible({ timeout: 65000 })
+      const note = page
+        .getByRole("listitem")
+        .filter({ hasText: "Synthetic scheduled reminder" })
+      await note.getByRole("button", { name: "Mark read", exact: true }).click()
+      await expect(
+        note.getByRole("button", { name: "Mark unread", exact: true }),
+      ).toBeVisible()
+      await page.goto("/app/reminders/calendar")
+      await expect(
+        page.getByRole("button", { name: "Next month" }),
+      ).toBeVisible()
+      await page.getByRole("button", { name: "Next month" }).click()
+      await page.getByRole("button", { name: "Previous month" }).click()
+    } finally {
+      worker.kill()
+    }
+  }
 })

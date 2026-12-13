@@ -45,7 +45,7 @@ class FinanceWorkspace(Finance):
         for asset_id in asset_ids[:25]:
             for item in Assets.reminder_candidates(self, asset_id):
                 if start <= item.due_on <= end:
-                    result["items"].append({"id":item.idempotency_key,"record_id":item.source_id,"owner_id":self.owner,
+                    result["items"].append({"id":item.idempotency_key,"record_id":item.source_id,"owner_id":self.owner,"asset_id":item.asset_id,
                         "source_module":"assets","timezone":zone,"priority":"normal","eligible":True,
                         "due_on":item.due_on,"kind":item.kind})
         if start <= today <= end:

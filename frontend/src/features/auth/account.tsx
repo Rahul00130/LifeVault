@@ -1,3 +1,4 @@
+import { BellMenu } from "@/features/reminders/notifications"
 import { Archive, Clock3, Files, FolderTree, Star } from "lucide-react"
 import { VaultOverview } from "@/features/vault/pages"
 import { useEffect, useState } from "react"
@@ -108,6 +109,8 @@ export function AccountShell() {
     ["services", "Service history", Activity],
     ["maintenance", "Maintenance", Clock3],
     ["finance", "Finance", Clock3],
+    ["reminders", "Reminders", Clock3],
+    ["notifications", "Notifications", Activity],
     ["profile", "Profile", UserRound],
     ["security", "Security", ShieldCheck],
     ["sessions", "Sessions", Monitor],
@@ -127,6 +130,7 @@ export function AccountShell() {
           >
             <Menu size={20} />
           </button>
+          <BellMenu />
           <ThemeSwitch />
           <Link className="lv-profile-link" to="/app/profile">
             <UserRound size={17} />

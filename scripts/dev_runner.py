@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main() -> int:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--ocr", action="store_true", help="Start the OCR worker with the frontend and API")
+    parser.add_argument("--reminders", action="store_true", help="Start the reminder scheduler and email worker")
     args = parser.parse_args()
     signal.signal(signal.SIGBREAK, signal.default_int_handler)
     frontend = ROOT / "frontend"
@@ -30,6 +31,9 @@ def main() -> int:
     )
     if args.ocr:
         commands += (([sys.executable, "-m", "app.workers.ocr"], backend),)
+    if args.reminders:
+        commands += tuple(([sys.executable, "-m", "app.workers.reminders", mode], backend)
+                          for mode in ("schedule", "delivery"))
     runtime_env = {key: value for key, value in os.environ.items()
                    if key.upper() != "MIGRATION_DATABASE_URL"}
     runtime_env["SERVICE_PROFILE"] = "native"
@@ -55,7 +59,7 @@ def main() -> int:
                     child.terminate()
         for child in children:
             try:
-                child.wait(timeout=25 if args.ocr else 5)
+                child.wait(timeout=25 if args.ocr or args.reminders else 5)
             except subprocess.TimeoutExpired:
                 child.terminate()
                 child.wait()

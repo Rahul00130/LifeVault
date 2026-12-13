@@ -256,3 +256,13 @@ Core finance workflows and the disposable migration were verified in Phase 08. T
 Owner-approved forward migration `20261213_07` applied on PostgreSQL 19. The fresh archive restored independently and its UTC-normalized row fingerprints matched the permanent database under write locks. Application table count is 69, with 920 constraints and 277 indexes. Existing non-reference table row counts were preserved. Seed replay, restricted grants and Alembic consistency passed. Additional finance verification is tracked in the finance test report.
 
 The finance workspace includes a keyboard-operable month grid, deadline editing and recurrence, per-currency subscription projections and savings, and customizable budget warning candidates. Serial verification passed 92 backend tests and four Edge workflows. Two native ClamAV tests remain skipped. The Phase 09 reminder contract is documented and delivery remains a future phase.
+
+## Phase 09 reminders and notifications
+
+Native scheduler, delivery worker, manual reminders, encrypted preferences, source rules, notification centre and universal calendar have workspace implementations. The owner chose to keep permanent PostgreSQL on `20261213_07`. Phase 09 APIs and workers require `20261213_08`. The Phase 09 test report records disposable verification and remaining checks.
+
+Disposable verification recorded 96 backend passes, two native ClamAV skips and four passes in a fresh complete Edge run. Local email and both digest frequencies were exercised with synthetic data. Live readiness remains HTTP 200. The existing upload and OCR gates remain active. The Git checkpoint and permanent Phase 09 activation remain pending.
+
+## Phase 09.5
+
+The owner approved the forward migration to `20261213_08` after previously holding at `20261213_07`. The encrypted Phase 09 backup was restored into a separate PostgreSQL 19 instance and matched permanent row fingerprints under write locks. Existing table counts and seed counts were preserved. The active schema has 69 application tables, 920 constraints and 277 indexes. The runtime and migration roles match existing grants. A permanent synthetic smoke test verified both workers, duplicate-worker rejection, notification delivery, snooze persistence, restart recovery and calendar state. See [performance](REMINDER_PERFORMANCE_REPORT.md) and the [dashboard integration contract](DASHBOARD_INTEGRATION_CONTRACT.md).
