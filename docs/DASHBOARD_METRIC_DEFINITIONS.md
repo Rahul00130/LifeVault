@@ -1,0 +1,9 @@
+# Dashboard metric definitions
+
+Active documents are available, non-deleted owner records. Ciphertext quota uses the vault's disk usage calculation, which may include stored versions and retained trash. Registered assets exclude deleted records. Insurance counts active, started, unexpired or open-ended policies. Warranty labels follow the asset service. Financial actuals use owner cash postings only. Positive expense rows contribute gross expenditure. Refund and reimbursement rows contribute credits. Net is the canonical finance report. Outstanding bills and estimated subscriptions are shown separately. Money remains grouped by currency. Budget values are computed for their own intervals.
+
+Asset category distribution and recorded purchase values exclude archived and deleted records. The chart groups canonical daily net values within the selected date range. Premium and asset-related expenditure bars are included in gross expenditure. They are subgroups and must not be added to gross. Subscription estimates and completed subscription payments use their existing finance service.
+
+Expected commitments compare recorded gross expenses in the selected period with due bill balances, subscription renewals and insurance premium dates in that period. Policy expiry and renewal dates without a premium due, trial expiry and custom deadlines are informational events and do not add spending. Truncated commitments are labelled and omitted from the comparison chart. Overall and category budget meters use each budget's own interval, with the numerical percentage shown alongside the bounded visual meter.
+
+Responsibility filters use the chosen date range for both source deadlines and reminder occurrences. Completed source rows include paid, overpaid and settled records. A completed reminder means the reminder was handled. Priority filters apply to occurrences with recorded priority.

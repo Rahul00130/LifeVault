@@ -35,3 +35,9 @@ Revision `20261213_07` adds `budgets` and `insurance_claims`, extends finance re
 Permanent revision `20261213_07` adds two application tables. The existing reminders and reminder rules tables support custom financial deadlines. Existing encrypted budget metadata supports user warning percentages. These features require no additional DDL.
 
 Phase 09 revision `20261213_08` extends existing notification tables with encrypted preference settings and a notification archive timestamp. Occurrences, deduplication and delivery attempts reuse existing owner-qualified relationships. The migration is forward compatible with existing rows and does not add tables.
+
+Phase 10 uses the current revision `20261213_08`. A separate `dashboard_layout_v1` notification preference row per owner holds encrypted layout settings. Reminder settings keep their existing namespace and are unaffected.
+
+## Phase 10.5 dashboard insights
+
+Insight dismissal state reuses `notification_preferences.settings_ciphertext` with a distinct owner-bound namespace and deterministic identifier. The layout preference and notification settings retain independent records. No schema migration is required.

@@ -76,7 +76,7 @@ export const router = createBrowserRouter([
       {
         index: true,
         lazy: async () => ({
-          Component: (await import("@/features/auth/account")).OverviewPage,
+          Component: (await import("@/features/dashboard/page")).DashboardPage,
         }),
       },
       {

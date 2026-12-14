@@ -101,3 +101,7 @@ The permanent native database has finance revision `20261213_07`. Start LifeVaul
 To start dedicated reminder processing after applying `20261213_08`, run `./scripts/start-dev.ps1 -Reminders`. Without the switch, the API and frontend start normally. Email delivery defaults to private capture. Keep `REMINDER_SMTP_ENABLED=false` unless external delivery has been explicitly configured and approved.
 
 The local permanent database is now at `20261213_08`. The Windows reminder launcher starts the frontend, API, scheduler and delivery worker. OCR remains opt-in. Use Ctrl+C in the launcher terminal for graceful shutdown. See [scheduler operations](SCHEDULER_OPERATIONS.md) for worker status and coordination details.
+
+The dashboard opens at `/app` after sign-in. Start the native workspace with `./scripts/start-dev.ps1 -Reminders` to include the reminder scheduler and delivery worker. Dashboard security reports real worker coordination state independently of API readiness.
+
+Run disposable PostgreSQL backend and Edge suites serially on the Windows development host. Use a fresh database, unique temporary storage and a separate protected key registry per suite. Keep real upload, OCR and external SMTP activation settings off in permanent development. [Dashboard benchmark instructions](DASHBOARD_PERFORMANCE_REPORT.md)

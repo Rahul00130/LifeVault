@@ -69,3 +69,9 @@ The authenticated `/app/finance` workspace covers insurance, bills, subscription
 The finance calendar offers month and agenda views, and the subscriptions workspace estimates hypothetical savings. The local finance schema uses revision `20261213_07`.
 
 The reminder calendar and notification centre are available after Phase 09 schema activation. Run `./scripts/start-dev.ps1 -Reminders` to start the native scheduler and delivery worker alongside the application.
+
+## Central command centre
+
+The authenticated `/app` overview shows owner-scoped documents, asset and warranty information, insurance, finance, reminders, notifications, activity and organization completeness. Customize your layout in the dashboard or open quick navigation with Ctrl+K.
+
+The finance card supports daily, monthly and annual net spending, category totals and actual versus expected commitments. Upcoming responsibilities offer custom dates, source, lifecycle and reminder-priority filters. Expiry, coverage and other source insights can be dismissed and restored. [Dashboard verification and known limits](docs/DASHBOARD_TEST_REPORT.md)

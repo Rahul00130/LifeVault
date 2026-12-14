@@ -198,7 +198,14 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
   await page
     .getByLabel("Title for ocr-invoice.pdf")
     .fill("Synthetic OCR invoice")
+  const invoiceUpload = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/vault/uploads",
+    { timeout: 60_000 },
+  )
   await page.getByRole("button", { name: "Start upload" }).click()
+  expect((await invoiceUpload).status(), "synthetic PDF upload response").toBe(201)
   await expect(page.getByText("Encrypted and stored")).toBeVisible()
   await page.getByRole("button", { name: "Close upload" }).click()
   await page.getByRole("link", { name: "Synthetic OCR invoice" }).click()
@@ -391,11 +398,11 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
       await page
         .getByLabel("Title", { exact: true })
         .fill("Synthetic scheduled reminder")
-      const yesterday = new Date(Date.now() - 86400000)
-        .toISOString()
-        .slice(0, 10)
-      await page.getByLabel("Due date", { exact: true }).fill(yesterday)
-      await page.getByLabel("Due time").fill("01:00")
+      // A UTC-derived date with a local wall time can cross the two-day catch-up cutoff.
+      const due = new Date(Date.now() - 10 * 60_000).toISOString()
+      await page.getByLabel("Timezone", { exact: true }).fill("UTC")
+      await page.getByLabel("Due date", { exact: true }).fill(due.slice(0, 10))
+      await page.getByLabel("Due time").fill(due.slice(11, 16))
       await page.getByRole("button", { name: "Create reminder" }).click()
       await expect(
         page.getByRole("heading", { name: "Synthetic scheduled reminder" }),

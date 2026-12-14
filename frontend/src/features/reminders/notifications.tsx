@@ -599,3 +599,39 @@ export function NotificationHistory() {
     </section>
   )
 }
+
+export function DashboardNotifications() {
+  const inbox = useInbox("all")
+  return (
+    <>
+      {inbox.isPending && <p role="status">Loading notification previews</p>}
+      {inbox.isError && (
+        <p role="alert">
+          Notifications unavailable.{" "}
+          <button onClick={() => void inbox.refetch()}>Retry</button>
+        </p>
+      )}
+      {inbox.data &&
+        (inbox.data.items.length ? (
+          <>
+            <MarkAll />
+            <ul>
+              {inbox.data.items.slice(0, 4).map((item) => (
+                <li key={item.id}>
+                  <strong>{item.title}</strong>
+                  <span>
+                    {item.priority} � {item.read ? "Read" : "Unread"}
+                  </span>
+                  <Commands item={item} />
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>No notifications.</p>
+        ))}
+      <Link to="/app/notifications">View all notifications</Link>{" "}
+      <Link to="/app/notifications/history">Delivery history</Link>
+    </>
+  )
+}

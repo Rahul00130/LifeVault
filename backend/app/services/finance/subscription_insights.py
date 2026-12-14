@@ -10,7 +10,7 @@ from app.services.auth.store import AuthError
 from .base import monthly
 
 
-def subscription_insights(service, selected, horizon):
+def subscription_insights(service, selected, horizon, *, include_items=True):
     with service.db() as db:
         today = service.today(db)
         rows = db.scalars(select(Subscription).where(
@@ -22,7 +22,6 @@ def subscription_insights(service, selected, horizon):
         eligible = set()
         for row in rows[:250]:
             details = service.details("subscriptions", row)
-            view = service.view(db, "subscriptions", row)
             estimate = monthly(row.amount, row.recurrence_rule, details.get("interval", 1))
             active = row.status == "active"
             if active:
@@ -36,8 +35,10 @@ def subscription_insights(service, selected, horizon):
                     target["hypothetical_annual_savings"] += estimate * 12
                 if row.renewal_on and 0 <= (row.renewal_on - today).days <= horizon:
                     target["upcoming_renewals"] += row.amount
-            subscriptions.append({**view, "eligible": active, "price_history": details.get("history", []),
-                                  "monthly_projection": str(estimate) if active else "0"})
+            if include_items:
+                subscriptions.append({**service.view(db, "subscriptions", row), "eligible": active,
+                                      "price_history": details.get("history", []),
+                                      "monthly_projection": str(estimate) if active else "0"})
         if set(selected) - eligible:
             raise AuthError(422, "finance_savings_selection_unavailable")
         from app.models.finance import SubscriptionPayment
@@ -55,5 +56,6 @@ def subscription_insights(service, selected, horizon):
         def output(values):
             return {key: str(amount.quantize(Decimal("0.0001"))) for key, amount in values.items()}
         return {"as_of": today, "upcoming_days": horizon, "items": subscriptions, "truncated": len(rows) > 250,
+                "active_count": len(eligible),
                 "currencies": {currency: output(values) for currency, values in totals.items()},
                 "categories": {category: output(values) for category, values in categories.items()}}

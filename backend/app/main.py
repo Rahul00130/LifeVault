@@ -3,6 +3,7 @@ from app.api.v1.ocr import router as ocr_router
 from app.api.v1.assets import router as asset_router
 from app.api.v1.finance import router as finance_router
 from app.api.v1.reminders import router as reminder_router
+from app.api.v1.dashboard import router as dashboard_router
 import logging
 from contextlib import asynccontextmanager
 from http import HTTPStatus
@@ -49,6 +50,7 @@ def create_app(settings: Settings | None = None, auth_settings: AuthSettings | N
     api.include_router(asset_router)
     api.include_router(finance_router)
     api.include_router(reminder_router)
+    api.include_router(dashboard_router)
 
     @api.exception_handler(AuthError)
     async def auth_error(request: Request, exc: AuthError) -> JSONResponse:

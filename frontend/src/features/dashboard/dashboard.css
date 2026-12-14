@@ -1,0 +1,42 @@
+.lv-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.lv-dashboard-widget {
+  min-width: 0;
+}
+.lv-dashboard-widget[data-size="wide"] {
+  grid-column: 1/-1;
+}
+.lv-dashboard[data-density="compact"] .finance-card {
+  padding: 1rem;
+}
+.lv-dashboard-hero {
+  background: linear-gradient(130deg, #ec48991f, #581c8729);
+  border-color: #ec489966;
+}
+.lv-dashboard-dialog {
+  width: min(34rem, 90vw);
+  max-height: 75vh;
+  overflow: auto;
+  color: #180c24;
+  background: #fff0f6;
+}
+[data-theme="dark"] .lv-dashboard-dialog {
+  color: #fff0f6;
+  background: #180c24;
+}
+.lv-dashboard-dialog::backdrop {
+  background: #180c24a6;
+}
+.lv-app:has(.lv-dashboard[data-privacy="true"])
+  :is(.lv-profile-link, .lv-notification-bell) {
+  display: none;
+}
+@media (max-width: 900px) {
+  .lv-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

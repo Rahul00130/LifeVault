@@ -11,6 +11,7 @@ const proxy = {
   "/api/v1/reminders": "http://127.0.0.1:8000",
   "/api/v1/reminder-occurrences": "http://127.0.0.1:8000",
   "/api/v1/notifications": "http://127.0.0.1:8000",
+  "/api/v1/dashboard": "http://127.0.0.1:8000",
   "/api/v1/users": "http://127.0.0.1:8000",
 }
 const headers = {

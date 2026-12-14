@@ -51,3 +51,9 @@ Financial descriptions and references use the existing owner-bound encryption bo
 Deadline descriptions and budget warning settings use owner-scoped encrypted metadata. The permanent finance rollout used a fresh DPAPI backup, restored row comparison and write-blocking database locks. Existing upload and live OCR gates require the separate native scanner and publisher trust prerequisites.
 
 Reminder titles, notes, settings and notification payloads use the existing owner-bound encryption boundary. The delivery queue retains sanitized statuses and does not automatically repeat ambiguous external submissions. Desktop and external email notifications use generic previews. See [Notification security](docs/NOTIFICATION_SECURITY.md).
+
+Dashboard APIs use owner scope, no-store responses and CSRF-protected encrypted layout writes. Visual privacy is a presentation control. Scanner and publisher-trust gates continue to control document uploads and live OCR.
+
+Insight dismissals use an independent encrypted owner preference and cannot hide account security warnings. Browser performance instrumentation strips query strings and reports only approved endpoint paths and durations.
+
+Organization facts and dashboard commitments use the verified owner scope. The insight state stores condition identifiers under the existing encrypted preference key. Source descriptions and private data remain out of browser timing logs.

@@ -266,3 +266,21 @@ Disposable verification recorded 96 backend passes, two native ClamAV skips and 
 ## Phase 09.5
 
 The owner approved the forward migration to `20261213_08` after previously holding at `20261213_07`. The encrypted Phase 09 backup was restored into a separate PostgreSQL 19 instance and matched permanent row fingerprints under write locks. Existing table counts and seed counts were preserved. The active schema has 69 application tables, 920 constraints and 277 indexes. The runtime and migration roles match existing grants. A permanent synthetic smoke test verified both workers, duplicate-worker rejection, notification delivery, snooze persistence, restart recovery and calendar state. See [performance](REMINDER_PERFORMANCE_REPORT.md) and the [dashboard integration contract](DASHBOARD_INTEGRATION_CONTRACT.md).
+
+## Phase 10 central dashboard
+
+The authenticated overview now composes eight real data widgets, a separate security section, a page palette, encrypted layout preferences, privacy mode and bounded finance and activity views. Dashboard verification uses synthetic fixtures. See the dashboard test report for results. No database migration is required.
+
+The permanent database remains at `20261213_08`. API health and readiness passed against PostgreSQL 19, the existing private storage and the document key registry. The schema still has 69 application tables, 920 constraints and 277 indexes. Phase 10 adds no schema migration. The authenticated permanent Edge smoke passed and the designated synthetic account was suspended afterward. The isolated Edge suite passed four tests. All 99 applicable backend tests passed across the full and targeted runs, with two ClamAV skips and intermittent Windows ACL and PDF subprocess failures in the original run.
+
+The initial dashboard offered a spending trend and accessible totals. Phase 10.5 extends those views and records the final verification below.
+
+## Phase 10.5 advanced dashboard and stability
+
+Implemented daily, monthly and annual spending views, recorded expenditure breakdown, asset category distribution, subscription commitment and payment summaries, upcoming source deadline ranges, reminder priority filtering, an asset categorization score factor and encrypted persistent insight dismissal. The API groups dashboard asset purchase and category data in SQL with a narrower payload. No migration is required.
+
+The verified dashboard includes actual versus expected commitments, spending by category, budget and warranty meters, the expiry radar, combined date and lifecycle filters, an eight-factor organization score and persistent condition-based insight dismissal. The final isolated run passed 99 backend tests with two expected native ClamAV skips. All four Edge workflows passed, including six viewport widths. TypeScript, ESLint, the production build and dependency checks passed. Permanent revision `20261213_08`, restricted runtime grants, readiness HTTP 200, the recovery receipt and both worker locks were verified.
+
+Authenticated warm navigation reached meaningful content in a median of 291 ms across three isolated preview samples. The 3,000-row finance benchmark had a 114.4 ms median. The permanent development-server smoke took 7.45 seconds from the dashboard route to vault content. Preview and native timings reflect different conditions. First-skeleton paint and heavier document, asset and reminder workloads remain unmeasured. See the [performance report](DASHBOARD_PERFORMANCE_REPORT.md).
+
+The owner approved the local Phase 10 and 10.5 dashboard checkpoint. Normal uploads, live OCR and external SMTP remain disabled. The verified dashboard and [integration contract](DASHBOARD_INTEGRATION_CONTRACT.md) are ready for Phase 11 when authorized.

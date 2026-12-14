@@ -32,3 +32,7 @@ The owned lifecycle workspace is implemented under /api/v1/assets. Asset, warran
 Phase 08.5 extends finance with subscription insights, custom deadline CRUD and reminder candidate aggregation. See the [reminder integration contract](REMINDER_INTEGRATION_CONTRACT.md).
 
 Phase 09 adds reminder, occurrence and notification resources. See [Reminder and notification API](REMINDER_NOTIFICATION_API.md).
+
+The Phase 10 command centre uses `/api/v1/dashboard`. See [Dashboard API](DASHBOARD_API.md) for read models, ranges and the CSRF-protected layout operation.
+
+Phase 10.5 adds two owner-scoped insight operations for reading and updating dismissal state. Agenda keeps the same bounded date-range contract with a 90-day maximum interval.

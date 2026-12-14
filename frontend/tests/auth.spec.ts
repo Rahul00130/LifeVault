@@ -87,10 +87,200 @@ test("real account lifecycle, profile, rotation, recovery and authenticator", as
   await page.getByRole("link", { name: "Continue to sign in" }).click()
   await page.getByLabel("Email address").fill(email)
   await page.getByLabel("Password", { exact: true }).fill(password)
+  const captureTiming = process.env.LIFEVAULT_DASHBOARD_TIMING === "1"
+  const timings = new Map<string, number[]>()
+  if (captureTiming) {
+    page.on("requestfinished", (request) => {
+      const path = new URL(request.url()).pathname
+      if (
+        !/^\/api\/v1\/(auth\/(login|me|refresh)|dashboard\/[a-z]+)$/.test(path)
+      )
+        return
+      const duration = request.timing().responseEnd
+      if (duration >= 0)
+        timings.set(path, [...(timings.get(path) ?? []), Math.round(duration)])
+    })
+  }
+  const signedInAt = Date.now()
   await page.getByRole("button", { name: "Sign in", exact: true }).click()
   await expect(
     page.getByRole("heading", { name: "Welcome, Synthetic Vault" }),
   ).toBeVisible()
+  if (process.env.LIFEVAULT_DASHBOARD_E2E === "1") {
+    await expect(
+      page.getByRole("heading", { name: "Document vault", exact: true }),
+    ).toBeVisible()
+    await expect(page.getByText("No active documents.")).toBeVisible()
+    const coldVault = Date.now() - signedInAt
+    if (captureTiming) {
+      const warm = []
+      for (let sample = 0; sample < 3; sample++) {
+        const navigation = page.getByRole("navigation", {
+          name: "Account navigation",
+        })
+        await navigation
+          .getByRole("link", { name: "Profile", exact: true })
+          .click()
+        await expect(page).toHaveURL(/\/app\/profile/)
+        const start = Date.now()
+        await navigation
+          .getByRole("link", { name: "Overview", exact: true })
+          .click()
+        await expect(page).toHaveURL(/\/app$/)
+        const route = Date.now() - start
+        await expect(
+          page.getByRole("heading", { name: "Welcome, Synthetic Vault" }),
+        ).toBeVisible()
+        const meaningful = Date.now() - start
+        await expect(page.getByText("No active documents.")).toBeVisible()
+        const vault = Date.now() - start
+        await expect(page.locator(".lv-dashboard-widget [role=status]")).toHaveCount(0)
+        warm.push({ route, meaningful, vault, settled: Date.now() - start })
+      }
+      console.log(
+        "Warm dashboard navigation samples (ms)",
+        JSON.stringify(warm),
+      )
+    }
+    if (captureTiming) {
+      console.log("Dashboard sign-in to vault visibility (ms)", coldVault)
+      console.log(
+        "Browser request durations (ms)",
+        JSON.stringify(Object.fromEntries(timings)),
+      )
+      const scripts = await page.evaluate(() => performance.getEntriesByType("resource")
+        .filter((entry) => /\/assets\/(page-|spending-chart-).*\.js$/.test(new URL(entry.name).pathname))
+        .map((entry) => Math.round(entry.duration)))
+      console.log("Dashboard route and chart script resource durations (ms)", JSON.stringify(scripts))
+    }
+    if (process.env.LIFEVAULT_DASHBOARD_RESPONSIVE === "1") {
+      const viewport = page.viewportSize()
+      for (const width of [360, 390, 768, 1024, 1366, 1920]) {
+        await page.setViewportSize({ width, height: 900 })
+        await expect(
+          page.getByRole("heading", { name: "Document vault" }),
+        ).toBeVisible()
+        expect(
+          await page.evaluate(() => ({
+            viewport: window.innerWidth,
+            overflow:
+              document.documentElement.scrollWidth >
+              document.documentElement.clientWidth,
+          })),
+        ).toEqual({ viewport: width, overflow: false })
+      }
+      if (viewport) await page.setViewportSize(viewport)
+      await page.getByText("Upcoming responsibilities", { exact: true }).click()
+      await page.getByLabel("Responsibility range").selectOption("90")
+      await expect(
+        page.getByText("No matching source deadlines."),
+      ).toBeVisible()
+      await page.getByText("Upcoming responsibilities", { exact: true }).click()
+    }
+    if (process.env.LIFEVAULT_DASHBOARD_RESPONSIVE === "1") {
+      const origin = new URL(page.url()).origin
+      const csrf = await page.request.get("/api/v1/auth/csrf")
+      expect(csrf.ok()).toBeTruthy()
+      const headers = {
+        Origin: origin,
+        "X-CSRF-Token": (await csrf.json()).csrf,
+      }
+      const catalog = await page.request.get("/api/v1/finance/catalog")
+      expect(catalog.ok()).toBeTruthy()
+      const summary = await page.request.get("/api/v1/dashboard/summary")
+      const today = (await summary.json()).date
+      const refs = await catalog.json()
+      for (const currency of ["INR", "USD"]) {
+        const expense = await page.request.post("/api/v1/finance/expenses", {
+          headers,
+          data: {
+            request_id: randomUUID(),
+            title: "Synthetic chart expense",
+            currency,
+            amount: "12",
+            occurred_on: today,
+            category_id: refs.expenses[0].id,
+          },
+        })
+        expect(expense.status()).toBe(201)
+      }
+      const asset = await page.request.post("/api/v1/assets", {
+        headers,
+        data: {
+          request_id: randomUUID(),
+          name: "Synthetic missing model",
+          brand: "Fixture",
+        },
+      })
+      expect(asset.status()).toBe(201)
+      await page.reload()
+      await page
+        .getByRole("combobox", { name: "Currency", exact: true })
+        .selectOption("USD")
+      await page
+        .getByLabel("Chart view")
+        .selectOption("Net spending by category")
+      await expect(
+        page.getByText("Net spending by category in USD", { exact: true }),
+      ).toBeVisible()
+      const insight = page
+        .getByRole("listitem")
+        .filter({ hasText: "Review asset information" })
+      await insight
+        .getByRole("button", { name: "Dismiss", exact: true })
+        .click()
+      await expect(
+        page.getByText("Dismissed insights", { exact: true }),
+      ).toBeVisible()
+      await page.reload()
+      await page.getByText("Dismissed insights", { exact: true }).click()
+      await insight
+        .getByRole("button", { name: "Restore", exact: true })
+        .click()
+      await expect(
+        insight.getByRole("button", { name: "Dismiss", exact: true }),
+      ).toBeVisible()
+    }
+    await page.getByText("Customize dashboard", { exact: true }).click()
+    await page
+      .getByRole("combobox", { name: "Layout preset" })
+      .selectOption("minimal")
+    const saved = page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/api/v1/dashboard/layout") &&
+        r.request().method() === "PUT",
+    )
+    await page.getByRole("button", { name: "Save layout", exact: true }).click()
+    expect((await saved).ok()).toBeTruthy()
+    await page.reload()
+    await expect(
+      page.getByRole("heading", { name: "Calendar and agenda" }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: "Document vault", exact: true }),
+    ).toHaveCount(0)
+    await page
+      .getByRole("button", { name: "Conceal dashboard details" })
+      .click()
+    await expect(
+      page.getByRole("heading", { name: "Welcome to LifeVault" }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: "Calendar and agenda" }),
+    ).toHaveCount(0)
+    await page
+      .getByRole("button", { name: "Show private dashboard details" })
+      .click()
+    await page.keyboard.press("Control+k")
+    const palette = page.getByRole("dialog", { name: "Quick navigation" })
+    await expect(palette).toBeVisible()
+    await palette.getByLabel("Find a page").fill("security")
+    await expect(
+      palette.getByRole("link", { name: "Account security" }),
+    ).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(palette).not.toBeVisible()
+  }
   await page.screenshot({ path: testInfo.outputPath("account-light.png") })
   await page.getByRole("link", { name: "Profile", exact: true }).click()
   await page.getByLabel("Display name").fill("Verified Synthetic")
