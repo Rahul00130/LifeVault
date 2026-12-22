@@ -1,3 +1,5 @@
+> **19 December 2026** Multi-page mask validation and raster export tests passed. See the new acceptance results. See the [release runbook](RELEASE_ACCEPTANCE.md) and [test report](FINAL_ACCEPTANCE_TESTS.md).
+
 # Document vault test report
 
 Testing uses disposable PostgreSQL, Windows DPAPI registry copies, a synthetic-only scanner and synthetic image, PDF and text fixtures. Permanent validation is limited to forward migrations and read-only operational probes. Live key backup and scanner setup remain required for sensitive files.

@@ -54,7 +54,11 @@ export function LoginPage() {
   return (
     <AuthLayout
       title="Welcome back"
-      description="Sign in to your LifeVault account."
+      description={
+        import.meta.env.DEV && import.meta.env.VITE_LIFEVAULT_MODE === "demo"
+          ? "Use demo@example.invalid. Copy the demo password in PowerShell with .\\scripts\\demo-login.ps1"
+          : "Sign in to your LifeVault account."
+      }
     >
       <form
         className="lv-form"

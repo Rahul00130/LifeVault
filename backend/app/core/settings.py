@@ -37,6 +37,46 @@ class Settings(BaseSettings):
     ocr_max_pages: int = Field(12, ge=1, le=12)
     ocr_live_processing: bool = False
     reminder_smtp_enabled: bool = False
+    sharing_enabled: bool = False
+    public_links_enabled: bool = False
+    local_mode: Literal["off", "personal", "demo"] = "off"
+
+    @property
+    def sharing_available(self) -> bool:
+        return self.app_env == "test" or self.local_mode == "personal" or (
+            self.app_env == "production" and self.sharing_enabled)
+
+    @property
+    def public_links_available(self) -> bool:
+        return self.app_env == "test" or self.local_mode == "personal" or (
+            self.sharing_available and self.public_links_enabled)
+
+    @model_validator(mode="after")
+    def sharing_policy(self) -> Self:
+        if self.local_mode != "off":
+            from sqlalchemy import make_url
+            import os
+            demo = self.local_mode == "demo"
+            root = Path(os.environ["LOCALAPPDATA"]) / "LifeVault"
+            if demo:
+                root /= "Hackathon"
+            url = make_url(self.database_url.get_secret_value()) if self.database_url else None
+            if (not url or url.drivername != "postgresql+psycopg" or url.host != "127.0.0.1"
+                    or url.port != (55434 if demo else 5432) or url.query
+                    or url.database != ("lifevault_test_hackathon" if demo else "lifevault")
+                    or url.username != "lifevault_app" or self.app_env != ("test" if demo else "development")
+                    or self.local_storage_root.resolve() != (root / "storage").resolve()
+                    or not self.document_key_root or self.document_key_root.resolve() != (root / "document-keys").resolve()
+                    or self.allowed_origins != ["http://127.0.0.1:5173"]
+                    or self.vault_test_scanner != demo or self.vault_live_uploads or self.ocr_live_processing
+                    or self.reminder_smtp_enabled or self.service_profile != "native"):
+                raise ValueError("Invalid local LifeVault environment")
+        if self.public_links_enabled and not self.sharing_enabled:
+            raise ValueError("External links require sharing")
+        if self.sharing_enabled and (self.app_env != "production" or not self.document_key_root
+                                     or self.vault_test_scanner):
+            raise ValueError("Sharing activation requires a protected production registry")
+        return self
 
     @field_validator("ocr_tesseract_executable", "ocr_tessdata_directory")
     @classmethod

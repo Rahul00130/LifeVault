@@ -544,3 +544,74 @@
     animation: none;
   }
 }
+
+
+/* Phase 11 responsive application header */
+
+.lv-app-header {
+  min-width: 0;
+  position: relative;
+}
+
+.lv-app-tools {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lv-profile-link {
+  min-width: 0;
+}
+
+.lv-profile-link svg {
+  flex-shrink: 0;
+}
+
+.lv-profile-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .lv-app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    padding-inline: 1rem;
+    box-sizing: border-box;
+  }
+
+  .lv-app-tools {
+    flex: 1 1 100%;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    box-sizing: border-box;
+  }
+
+  .lv-app-tools > * {
+    min-width: 0;
+  }
+
+  .lv-app-tools .lv-profile-link {
+    flex: 1 1 5rem;
+    max-width: 9rem;
+    min-width: 0;
+  }
+
+  .lv-app-tools .lv-icon,
+  .lv-app-tools .lv-mobile-menu,
+  .lv-app-tools .lv-notification-bell summary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .lv-app-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

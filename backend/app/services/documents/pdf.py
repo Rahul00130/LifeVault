@@ -27,16 +27,27 @@ class ExtendedLimits(ctypes.Structure):
 
 
 def process_pdf(source, mode: str, argument: int = 0) -> bytes:
-    if os.name != "nt" or mode not in {"validate", "preview", "ocr-text", "ocr-raster"}:
+    if os.name != "nt" or mode not in {"validate", "preview", "ocr-text", "ocr-raster", "page-count"}:
         raise ValueError("PDF worker is unavailable")
     source.seek(0)
     source.flush()
     return run_private_worker("pdf_worker.py", [mode, str(argument)], source=source)
 
 
+def redact_pdf(source, plan):
+    source.seek(0)
+    data = source.read(25 * 1024**2 + 1)
+    if len(data) > 25 * 1024**2:
+        raise ValueError("PDF exceeds input limit")
+    return run_private_worker(
+        "pdf_worker.py", ["redact"], input_bytes=plan.model_dump_json().encode() + b"\n" + data,
+        memory_mib=512, timeout=90, cpu_seconds=60, output_limit=96 * 1024**2,
+    )
+
+
 def run_private_worker(worker, arguments, *, source=subprocess.PIPE, input_bytes=None,
                        processes=1, memory_mib=256, timeout=12, output_limit=5 * 1024**2,
-                       measure_peak_bytes=None):
+                       measure_peak_bytes=None, cpu_seconds=8):
     if os.name != "nt":
         raise ValueError("Windows process limits are unavailable")
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -64,7 +75,7 @@ def run_private_worker(worker, arguments, *, source=subprocess.PIPE, input_bytes
         limits.basic.flags = 0x2000 | 0x8 | 0x100 | 0x2
         limits.basic.active_process_limit = processes
         limits.process_memory = memory_mib * 1024 * 1024
-        limits.basic.process_time = 8 * 10_000_000
+        limits.basic.process_time = cpu_seconds * 10_000_000
         if not kernel.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
             raise ValueError("PDF resource limits are unavailable")
         env = {name: value for name in ("SystemRoot", "WINDIR", "TEMP", "TMP") if (value := os.environ.get(name))}

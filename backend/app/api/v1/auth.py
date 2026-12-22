@@ -153,6 +153,9 @@ def me(request: Request, rt=Depends(runtime)):
         security = db.scalar(select(UserSecuritySettings).where(UserSecuritySettings.user_id == user.id))
         profile = db.scalar(select(UserProfile).where(UserProfile.owner_id == user.id))
         return {"id": user.id, "email": user.email_normalized, "verified": True,
+                "sharing_available": request.app.state.settings.sharing_available,
+                "public_links_available": request.app.state.settings.public_links_available,
+                "link_password_required": request.app.state.settings.app_env != "test",
                 "display_name": profile.display_name if profile else user.email_normalized,
                 "theme": profile.theme if profile else "system", "two_factor": bool(security and security.totp_enabled),
                 "roles": roles(db, user.id), "session_id": session.id, "last_login_at": user.last_login_at}

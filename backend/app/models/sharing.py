@@ -24,6 +24,26 @@ class SharedLink(Owned, Base):
     __tablename__ = "shared_links"
     __table_args__ = (
         UniqueConstraint("owner_id", "id"),
+
+        ForeignKeyConstraint(
+            ("owner_id", "document_id", "version_id"),
+            (
+                "lifevault.document_versions.owner_id",
+                "lifevault.document_versions.document_id",
+                "lifevault.document_versions.id",
+            ),
+            name="fk_shared_links_version_binding",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "version_id IS NOT NULL OR revoked_at IS NOT NULL",
+            name="active_version_required",
+        ),
+        Index(
+            "ix_shared_links_version",
+            "owner_id", "document_id", "version_id",
+        ),
+
         Index("ix_shared_links_owner_page", "owner_id", "created_at", "id"),
         ForeignKeyConstraint(("owner_id", "document_id",), ("lifevault.documents.owner_id", "lifevault.documents.id",), ondelete="RESTRICT"),
         UniqueConstraint("token_digest"),
@@ -36,6 +56,7 @@ class SharedLink(Owned, Base):
     )
 
     document_id: Mapped[UUID] = mapped_column(Uuid)
+    version_id: Mapped[UUID | None] = mapped_column(Uuid)
     token_digest: Mapped[bytes] = mapped_column(LargeBinary)
     access_password_hash: Mapped[str | None] = mapped_column(String(160))
     permission: Mapped[str] = mapped_column(String(48), server_default="view")
@@ -50,6 +71,24 @@ class DocumentAccessGrant(Owned, Base):
     __tablename__ = "document_access_grants"
     __table_args__ = (
         UniqueConstraint("owner_id", "id"),
+        ForeignKeyConstraint(
+            ("owner_id", "document_id", "version_id"),
+            (
+                "lifevault.document_versions.owner_id",
+                "lifevault.document_versions.document_id",
+                "lifevault.document_versions.id",
+            ),
+            name="fk_document_access_grants_version_binding",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "version_id IS NOT NULL OR revoked_at IS NOT NULL",
+            name="active_version_required",
+        ),
+        Index(
+            "ix_document_access_grants_version",
+            "owner_id", "document_id", "version_id",
+        ),
         Index("ix_document_access_grants_owner_page", "owner_id", "created_at", "id"),
         ForeignKeyConstraint(("owner_id", "document_id",), ("lifevault.documents.owner_id", "lifevault.documents.id",), ondelete="RESTRICT"),
         ForeignKeyConstraint(("recipient_id",), ("lifevault.users.id",), ondelete="RESTRICT"),
@@ -61,6 +100,7 @@ class DocumentAccessGrant(Owned, Base):
     )
 
     document_id: Mapped[UUID] = mapped_column(Uuid)
+    version_id: Mapped[UUID | None] = mapped_column(Uuid)
     recipient_id: Mapped[UUID] = mapped_column(Uuid)
     permission: Mapped[str] = mapped_column(String(48), server_default="view")
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

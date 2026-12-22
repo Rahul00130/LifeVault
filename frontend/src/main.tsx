@@ -15,6 +15,13 @@ const queryClient = new QueryClient()
 createRoot(root).render(
   <StrictMode>
     <ThemeProvider>
+      {import.meta.env.VITE_LIFEVAULT_MODE === "demo" && (
+        <aside className="demo-ribbon" aria-label="Synthetic demo">
+          <strong>Synthetic demo</strong> · Sample files only · PDF text extraction, no live OCR
+          {" · "}<a href="/api/v1/health/sample/camera.pdf" download>Download sample invoice</a>
+          {" · "}<a href="/api/v1/health/sample/warranty.png" download>Sample image</a>
+        </aside>
+      )}
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
       </QueryClientProvider>

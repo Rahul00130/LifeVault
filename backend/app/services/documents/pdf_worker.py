@@ -70,6 +70,54 @@ def wait_for_job(name: str):
         kernel.CloseHandle(gate)
 
 
+def flatten(pdf, pages):
+    """Only newly painted RGB samples cross into the output document."""
+    import math
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject, NumberObject
+
+    if len(pdf) != len(pages):
+        raise ValueError
+    writer = PdfWriter()
+    writer.metadata = None
+    compressed = 0
+    for index, review in enumerate(pages):
+        with closing(pdf[index]) as page:
+            width, height = page.get_size()
+            if not 0 < width <= 20000 or not 0 < height <= 20000:
+                raise ValueError
+            scale = min(1.5, MAX_SIDE / max(width, height))
+            with closing(page.render(scale=scale, draw_annots=False)) as bitmap:
+                image = bitmap.to_pil().convert("RGB")
+        w, h = image.size
+        for box in review["masks"]:
+            image.paste((0, 0, 0), (box["left"] * w // 100, box["top"] * h // 100,
+                                   math.ceil(box["right"] * w / 100), math.ceil(box["bottom"] * h / 100)))
+        stream = DecodedStreamObject()
+        stream.set_data(image.tobytes())
+        pixels = stream.flate_encode()
+        compressed += len(pixels._data)
+        if compressed > 94 * 1024**2:
+            raise ValueError
+        pixels.update({
+            NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Image"),
+            NameObject("/ColorSpace"): NameObject("/DeviceRGB"), NameObject("/BitsPerComponent"): NumberObject(8),
+            NameObject("/Width"): NumberObject(w), NameObject("/Height"): NumberObject(h),
+        })
+        output = writer.add_blank_page(width=w, height=h)
+        output[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/XObject"): DictionaryObject({NameObject("/PageImage"): writer._add_object(pixels)})
+        })
+        commands = DecodedStreamObject()
+        commands.set_data(f"q {w} 0 0 {h} 0 0 cm /PageImage Do Q".encode("ascii"))
+        output[NameObject("/Contents")] = writer._add_object(commands)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    if buffer.tell() > 96 * 1024**2:
+        raise ValueError
+    sys.stdout.buffer.write(buffer.getvalue())
+
+
 def main():
     wait_for_job(sys.argv[3])
     mode = sys.argv[1]
@@ -100,8 +148,10 @@ def main():
                     entries.append({"text": text, "boxes": boxes,
                                     "layout": page.extract_text(extraction_mode="layout")[:10000]})
             print(json.dumps(entries))
-    elif mode in {"preview", "ocr-raster"}:
+    elif mode in {"preview", "ocr-raster", "redact", "page-count"}:
         import pypdfium2 as pdfium
+        if mode == "redact":
+            plan = json.loads(sys.stdin.buffer.readline(256 * 1024))
         data = sys.stdin.buffer.read(MAX_PDF+1)
         if len(data) > MAX_PDF:
             raise ValueError
@@ -109,6 +159,12 @@ def main():
         try:
             if not 1 <= len(pdf) <= 100:
                 raise ValueError
+            if mode == "page-count":
+                print(len(pdf))
+                return
+            if mode == "redact":
+                flatten(pdf, plan["pages"])
+                return
             page = pdf[int(sys.argv[4])]
             try:
                 width, height = page.get_size()

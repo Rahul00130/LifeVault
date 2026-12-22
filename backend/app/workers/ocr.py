@@ -19,6 +19,8 @@ logger = logging.getLogger("lifevault.ocr")
 
 
 def build(settings):
+    if settings.local_mode != "off":
+        settings = settings.model_copy(update={"ocr_tesseract_executable": None, "ocr_tessdata_directory": None})
     if not settings.database_url or not settings.document_key_root:
         raise ValueError("OCR worker requires a runtime database URL and document keys")
     engine = postgres_engine(settings.database_url.get_secret_value())

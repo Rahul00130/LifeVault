@@ -126,6 +126,7 @@ def test_encrypted_vault_http_workflow(environment, caplog):
     item = call(owner,"GET",endpoint).json()
     assert item["description"] == "synthetic confidential" and item["folder_id"] == child
     assert item["tags"] == [tag] and item["encrypted"]
+    assert item["insights"]["completeness"] == 25
     assert upload(owner,raw,upload_id=upload_id).json()["replayed"]
     assert upload(owner,raw).json()["detail"] == "duplicate_document"
     assert upload(stranger,raw).status_code == 201

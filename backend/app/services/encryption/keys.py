@@ -5,7 +5,6 @@ import hmac
 import os
 from pathlib import Path
 import secrets
-import subprocess
 import tempfile
 from typing import Protocol
 from uuid import UUID, uuid4
@@ -53,48 +52,24 @@ def dpapi(data: bytes, label: bytes, *, decrypt: bool) -> bytes:
 
 
 def private_directory(path: Path, *, initialize: bool = False) -> None:
+    private_directories([(path, initialize)])
+
+
+def private_directories(entries: list[tuple[Path, bool]]) -> None:
     if os.name != "nt":
         raise KeyUnavailable("Windows private directories are required")
-    if initialize:
-        LocalObjectStore(path).prepare()
-    else:
+    if not entries:
+        raise KeyUnavailable("Missing directory")
+    for path, initialize in entries:
+        if initialize:
+            LocalObjectStore(path).prepare()
+        else:
+            LocalObjectStore(path)._checked_root()
+    from .windows_acl import owner_only
+    for path, initialize in entries:
+        if not owner_only(path, initialize=initialize):
+            raise KeyUnavailable("Owner-only Windows ACL verification failed")
         LocalObjectStore(path)._checked_root()
-    script = r"""
-$ErrorActionPreference = 'Stop'
-$p = $env:LIFEVAULT_PRIVATE_CHECK_PATH
-$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User
-$acl = Get-Acl -LiteralPath $p
-$owner = $acl.GetOwner([Security.Principal.SecurityIdentifier])
-if ($owner.Value -ne $sid.Value) { throw 'Directory owner mismatch' }
-if ($env:LIFEVAULT_PRIVATE_CHECK_INIT -eq '1') {
-    $acl = New-Object Security.AccessControl.DirectorySecurity
-
-    $acl.SetAccessRuleProtection($true, $false)
-    $rule = [Security.AccessControl.FileSystemAccessRule]::new(
-        $sid, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
-    $acl.AddAccessRule($rule)
-    [IO.Directory]::SetAccessControl($p, $acl)
-    $acl = Get-Acl -LiteralPath $p
-}
-$rules = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]))
-if (!$acl.AreAccessRulesProtected -or $rules.Count -ne 1 -or
-    $rules[0].IdentityReference.Value -ne $sid.Value -or
-    $rules[0].AccessControlType -ne 'Allow' -or $rules[0].FileSystemRights -ne 'FullControl' -or
-    [int]$rules[0].InheritanceFlags -ne 3 -or [int]$rules[0].PropagationFlags -ne 0) {
-    throw 'Private directory ACL verification failed'
-}
-"""
-    try:
-        result = subprocess.run(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
-            env={**os.environ, "LIFEVAULT_PRIVATE_CHECK_PATH": str(path),
-                 "LIFEVAULT_PRIVATE_CHECK_INIT": "1" if initialize else "0"},
-            capture_output=True, creationflags=0x08000000, timeout=20,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        raise KeyUnavailable("Windows private directory verification unavailable") from None
-    if result.returncode:
-        raise KeyUnavailable("Owner-only Windows ACL verification failed")
 
 
 class WindowsKeys:

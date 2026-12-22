@@ -122,15 +122,16 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
     .locator("dialog")
     .getByText("Synthetic tag", { exact: true })
     .click()
-  const uploadResponse = page.waitForResponse(
-    (response) =>
-      response.url().endsWith("/vault/uploads") &&
-      response.request().method() === "POST",
-  )
   await page.screenshot({
     path: info.outputPath("vault-upload-light.png"),
     fullPage: true,
   })
+  const uploadResponse = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/v1/vault/uploads" &&
+      response.request().method() === "POST",
+    { timeout: 60_000 },
+  )
   await page.getByRole("button", { name: "Start upload" }).click()
   expect((await uploadResponse).status()).toBe(201)
   await expect(page.getByText("Encrypted and stored")).toBeVisible()
@@ -166,7 +167,14 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
     mimeType: "text/plain",
     buffer: Buffer.from("Second synthetic document"),
   })
+  const versionUpload = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/vault/uploads",
+    { timeout: 60_000 },
+  )
   await page.getByRole("button", { name: "Start upload" }).click()
+  expect((await versionUpload).status(), "version upload response").toBe(201)
   await expect(page.getByText("Encrypted and stored")).toBeVisible()
   await page.getByRole("button", { name: "Close upload" }).click()
   await expect(page.getByRole("button", { name: "Download v2" })).toBeVisible()
@@ -257,7 +265,7 @@ test("encrypted vault upload, download, organisation, versions and recycle bin",
       .selectOption({ label: "Housing" })
     await payment.getByRole("button", { name: "Save payment" }).click()
     await expect(page.getByText(/Outstanding 70\.2500/)).toBeVisible()
-    await page.getByRole("link", { name: "Analytics" }).click()
+    await page.getByRole("link", { name: "Analytics", exact: true }).click()
     await page.getByLabel("From").fill("2024-01-01")
     await page.getByLabel("Through").fill("2024-02-01")
     await expect(

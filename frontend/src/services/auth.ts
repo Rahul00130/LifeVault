@@ -1,4 +1,7 @@
 export interface Account {
+  sharing_available: boolean
+  public_links_available: boolean
+  link_password_required: boolean
   id: string
   email: string
   display_name: string
@@ -47,6 +50,7 @@ async function raw<T>(path: string, init: RequestInit = {}): Promise<T> {
         : AbortSignal.timeout(12000),
     })
   } catch {
+    init.signal?.throwIfAborted()
     throw new AuthError(503, "offline")
   }
   if (!result.ok) {
@@ -78,11 +82,15 @@ async function mutate<T>(
   data: unknown,
   method = "POST",
   retryCsrf = true,
+  signal?: AbortSignal,
 ): Promise<T> {
+  signal?.throwIfAborted()
   const token = await csrfValue()
+  signal?.throwIfAborted()
   try {
     return await raw<T>(path, {
       method,
+      signal,
       headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
       body: data === undefined ? undefined : JSON.stringify(data),
     })
@@ -93,7 +101,7 @@ async function mutate<T>(
       error.code === "csrf_failed"
     ) {
       csrf = undefined
-      return mutate<T>(path, data, method, false)
+      return mutate<T>(path, data, method, false, signal)
     }
     throw error
   }
@@ -140,9 +148,9 @@ export function read<T>(path: string, signal?: AbortSignal) {
 export function write<T>(
   path: string,
   data?: unknown,
-  options?: { authenticated?: boolean; method?: string },
+  options?: { authenticated?: boolean; method?: string; signal?: AbortSignal },
 ) {
-  const submit = () => mutate<T>(path, data, options?.method)
+  const submit = () => mutate<T>(path, data, options?.method, true, options?.signal)
   return options?.authenticated ? authorized(submit) : submit()
 }
 
@@ -191,4 +199,55 @@ export function explain(error: unknown) {
   return error instanceof Error
     ? error.message
     : "Something went wrong. Please try again."
+}
+
+
+export function readBinary(
+  path: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const url = new URL(path, window.location.origin)
+
+  if (
+    url.origin !== window.location.origin ||
+    !url.pathname.startsWith("/api/v1/sharing/") ||
+    !/\/(preview|download)$/.test(url.pathname) ||
+    url.username ||
+    url.password ||
+    url.hash
+  ) {
+    return Promise.reject(
+      new AuthError(400, "invalid_file_address"),
+    )
+  }
+
+  return authorized(async () => {
+    signal?.throwIfAborted()
+
+    const response = await fetch(url, {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+      referrerPolicy: "no-referrer",
+      signal: signal
+        ? AbortSignal.any([
+            signal,
+            AbortSignal.timeout(30000),
+          ])
+        : AbortSignal.timeout(30000),
+    })
+
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined)
+
+      throw new AuthError(
+        response.status,
+        "file_access_unavailable",
+        Number(response.headers.get("Retry-After")) || 0,
+      )
+    }
+
+    return response
+  })
 }

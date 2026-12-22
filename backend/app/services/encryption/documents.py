@@ -146,6 +146,278 @@ class EncryptedDocuments:
             logger.warning("document_decryption_failed", extra={"error_type": type(exc).__name__})
             raise
 
+
+    @contextmanager
+    def open_shared(
+        self,
+        actor: Actor,
+        grant_id: UUID,
+        document_id: UUID,
+        version_id: UUID,
+        *,
+        action: str,
+        allow_synthetic: bool = False,
+    ):
+        """Decrypt only an explicitly authorized shared version."""
+
+        from app.services.sharing.authorization import require_grant
+
+        try:
+            with self.sessions() as db:
+                grant, document, row = require_grant(
+                    db,
+                    actor,
+                    grant_id,
+                    document_id,
+                    action,
+                    version_id=version_id,
+                    allow_synthetic=allow_synthetic,
+                )
+
+                context = Context(
+                    row.owner_id,
+                    row.document_id,
+                    row.id,
+                )
+
+                dek = self._unwrap(db, row, context)
+
+                storage_id = row.storage_object_id
+                nonce = row.encryption_nonce
+                size = row.size_bytes
+
+            with self.store.open(storage_id) as ciphertext, open_verified(
+                ciphertext,
+                self.store.stage_plaintext,
+                dek,
+                context,
+                expected_nonce=nonce,
+                expected_size=size,
+            ) as plaintext:
+
+                # Recheck authorization after authenticated decryption.
+                with self.sessions.begin() as db:
+                    grant, document, version = require_grant(
+                        db,
+                        actor,
+                        grant_id,
+                        document_id,
+                        action,
+                        version_id=version_id,
+                        allow_synthetic=allow_synthetic,
+                        lock=True,
+                    )
+
+                    if (
+                        version.storage_object_id != storage_id
+                        or version.encryption_nonce != nonce
+                        or version.size_bytes != size
+                    ):
+                        raise AccessDenied(
+                            "Shared document unavailable"
+                        )
+
+                yield plaintext
+
+        except AccessDenied:
+            logger.warning("shared_document_decryption_denied")
+            raise
+
+        except (EncryptionError, OSError, SQLAlchemyError) as exc:
+            logger.warning(
+                "shared_document_decryption_failed",
+                extra={"error_type": type(exc).__name__},
+            )
+            raise
+
+
+    @contextmanager
+    def open_external(
+        self,
+        token,
+        password,
+        *,
+        action,
+        allow_synthetic=False,
+    ):
+        """Decrypt a version authorized by an external link."""
+
+        from app.services.sharing.link_authorization import require_link
+
+        try:
+            with self.sessions() as db:
+                link, document, row = require_link(
+                    db,
+                    token,
+                    password,
+                    action,
+                    allow_synthetic=allow_synthetic,
+                )
+
+                context = Context(
+                    row.owner_id,
+                    row.document_id,
+                    row.id,
+                )
+
+                dek = self._unwrap(db, row, context)
+
+                link_id = link.id
+                version_id = row.id
+                storage_id = row.storage_object_id
+                nonce = row.encryption_nonce
+                size = row.size_bytes
+                mime = row.mime_type
+
+            with self.store.open(storage_id) as ciphertext, open_verified(
+                ciphertext,
+                self.store.stage_plaintext,
+                dek,
+                context,
+                expected_nonce=nonce,
+                expected_size=size,
+            ) as plaintext:
+
+                with self.sessions.begin() as db:
+                    link, document, version = require_link(
+                        db,
+                        token,
+                        password,
+                        action,
+                        allow_synthetic=allow_synthetic,
+                        lock=True,
+                    )
+
+                    if (
+                        link.id != link_id
+                        or version.id != version_id
+                        or version.storage_object_id != storage_id
+                        or version.encryption_nonce != nonce
+                        or version.size_bytes != size
+                        or version.mime_type != mime
+                    ):
+                        raise AccessDenied(
+                            "Shared document unavailable"
+                        )
+
+                yield plaintext, link_id, version_id, mime
+
+        except AccessDenied:
+            logger.warning("external_document_access_denied")
+            raise
+
+        except (EncryptionError, OSError, SQLAlchemyError) as exc:
+            logger.warning(
+                "external_document_decryption_failed",
+                extra={"error_type": type(exc).__name__},
+            )
+            raise
+
+
+    @contextmanager
+    def open_emergency(
+        self,
+        actor,
+        request_id,
+        document_id,
+        version_id,
+        *,
+        action,
+        allow_synthetic=False,
+    ):
+        from app.services.sharing.emergency_authorization import (
+            require_emergency_access,
+        )
+
+        try:
+            with self.sessions() as db:
+                grant, request, document, row = (
+                    require_emergency_access(
+                        db,
+                        actor,
+                        request_id,
+                        document_id,
+                        action,
+                        version_id=version_id,
+                        allow_synthetic=allow_synthetic,
+                    )
+                )
+
+                context = Context(
+                    row.owner_id,
+                    row.document_id,
+                    row.id,
+                )
+
+                dek = self._unwrap(db, row, context)
+
+                storage_id = row.storage_object_id
+                nonce = row.encryption_nonce
+                size = row.size_bytes
+                mime = row.mime_type
+                grant_id = grant.id
+
+            with self.store.open(storage_id) as ciphertext:
+                with open_verified(
+                    ciphertext,
+                    self.store.stage_plaintext,
+                    dek,
+                    context,
+                    expected_nonce=nonce,
+                    expected_size=size,
+                ) as plaintext:
+
+                    with self.sessions.begin() as db:
+                        grant, request, document, version = (
+                            require_emergency_access(
+                                db,
+                                actor,
+                                request_id,
+                                document_id,
+                                action,
+                                version_id=version_id,
+                                allow_synthetic=allow_synthetic,
+                                lock=True,
+                            )
+                        )
+
+                        if (
+                            grant.id != grant_id
+                            or version.storage_object_id != storage_id
+                            or version.encryption_nonce != nonce
+                            or version.size_bytes != size
+                            or version.mime_type != mime
+                        ):
+                            raise AccessDenied(
+                                "Emergency document unavailable"
+                            )
+
+                    yield plaintext, (
+                        storage_id,
+                        nonce,
+                        size,
+                        mime,
+                    )
+
+        except AccessDenied:
+            logger.warning(
+                "emergency_document_access_denied"
+            )
+            raise
+
+        except (
+            EncryptionError,
+            OSError,
+            SQLAlchemyError,
+        ) as exc:
+            logger.warning(
+                "emergency_document_decryption_failed",
+                extra={
+                    "error_type": type(exc).__name__
+                },
+            )
+            raise
+
     def reconcile(self, *, apply=False, limit=100):
         if not 1 <= limit <= 1000:
             raise ValueError("Invalid reconciliation limit")

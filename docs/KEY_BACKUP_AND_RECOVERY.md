@@ -1,3 +1,9 @@
+> **Revision 12 update** See [administrator, sharing and release results](OPERATIONS_RELEASE.md) and the [four-migration plan](ACTIVATION_GATE.md). Earlier revision 11 results below are historical. Activation remains on hold.
+
+> **Activation held.** See the [latest regression and trust evidence](RELEASE_RECHECK.md) and [ordered activation and independent-host drill](ACTIVATION_GATE.md).
+
+> **19 December 2026** Use the coordinated snapshot runbook before deployment. An isolated registry export alone cannot recover document records. See the [release runbook](RELEASE_ACCEPTANCE.md) and [test report](FINAL_ACCEPTANCE_TESTS.md).
+
 # Key backup and recovery
 
 DPAPI registry files require the Windows owner and its DPAPI profile. Keep an independently encrypted portable copy in an approved backup location. Backup and restore read the passphrase from a hidden terminal prompt. Use a unique long recovery passphrase and store it separately.

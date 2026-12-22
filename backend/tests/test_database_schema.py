@@ -208,11 +208,20 @@ def test_reminder_and_family_permission_constraints(session):
              attempt_number=2, execution_key=uuid4(), status="completed")
 
 
+def shared_version(session, doc):
+    return add(session, documents.DocumentVersion, owner_id=doc.owner_id,
+               document_id=doc.id, version_number=1, size_bytes=64,
+               mime_type="application/pdf", original_filename_ciphertext=CIPHERTEXT,
+               storage_object_id=uuid4(), encryption_nonce=b"n" * 12)
+
+
 def test_emergency_approval_requires_authorized_review_state(session):
     alice, bob = user(session), user(session)
     doc = document(session, alice)
-    grant = add(session, operations.EmergencyAccessGrant, owner_id=alice.id, grantee_id=bob.id,
-                document_id=doc.id, authorized_at=NOW)
+    values = dict(owner_id=alice.id, grantee_id=bob.id, document_id=doc.id,
+                  authorized_at=NOW, wait_seconds=3600)
+    rejected(session, "23514", operations.EmergencyAccessGrant, **values)
+    grant = add(session, operations.EmergencyAccessGrant, version_id=shared_version(session, doc).id, **values)
     fields = dict(owner_id=alice.id, grant_id=grant.id, requester_id=bob.id,
                   eligible_at=FUTURE, expires_at=FUTURE + timedelta(days=1), status="approved")
     rejected(session, "23514", operations.EmergencyAccessRequest, **fields)
@@ -232,6 +241,8 @@ def test_sharing_atomic_single_use_and_transaction_rollback(engine):
         doc = document(session, account)
         fields = dict(owner_id=account.id, document_id=doc.id, token_digest=uuid4().bytes * 2,
                       permission="download", expires_at=FUTURE, max_access_count=1)
+        rejected(session, "23514", sharing.SharedLink, **fields)
+        fields["version_id"] = shared_version(session, doc).id
         link = add(session, sharing.SharedLink, **fields)
         rejected(session, "23505", sharing.SharedLink, **fields)
 

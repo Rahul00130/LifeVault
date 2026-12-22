@@ -33,6 +33,8 @@ import {
   sizeLabel,
 } from "./client"
 import { Confirm, Fields, formDetails, UploadDialog } from "./forms"
+import { MetadataReview } from "./metadata-review"
+import { PdfRedaction, Redaction } from "./redaction"
 
 const path = "/vault"
 const root = ["private", "vault"]
@@ -752,6 +754,7 @@ function Preview({ detail, version }: { detail: Detail; version: Version }) {
     }
   }, [detail.id, version.id, version.mime])
   return (
+    <>
     <div className="vault-preview">
       {imageMimes.includes(version.mime) ? (
         source ? (
@@ -768,6 +771,10 @@ function Preview({ detail, version }: { detail: Detail; version: Version }) {
         </>
       )}
     </div>
+    {version.mime === "application/pdf"
+      ? <PdfRedaction documentId={detail.id} versionId={version.id} />
+      : source && <Redaction source={source} documentId={detail.id} versionId={version.id} />}
+    </>
   )
 }
 
@@ -861,9 +868,10 @@ export function DocumentPage() {
             </Link>
           )}
         </section>
-        <section className="vault-pane">
-          <div className="vault-row">
-            <h2>File details</h2>
+          <MetadataReview detail={detail} />
+          <section className="vault-pane">
+            <div className="vault-row">
+              <h2>File details</h2>
             {collection && (
               <button className="lv-secondary" onClick={() => setEdit(!edit)}>
                 {edit ? "Close editor" : "Edit details"}

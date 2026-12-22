@@ -4,6 +4,14 @@ import { Welcome } from "@/pages/welcome"
 export const router = createBrowserRouter([
   { path: "/", element: <Welcome /> },
   {
+    path: "/share",
+    lazy: async () => ({
+      Component: (
+        await import("@/features/sharing/public-share")
+      ).PublicSharePage,
+    }),
+  },
+  {
     lazy: async () => ({
       Component: (await import("@/features/auth/account")).GuestGate,
     }),
@@ -79,6 +87,20 @@ export const router = createBrowserRouter([
           Component: (await import("@/features/dashboard/page")).DashboardPage,
         }),
       },
+      ...[
+        "search",
+        "search/saved",
+        "analytics",
+        "analytics/:section",
+        "reports",
+        "reports/new",
+        "reports/saved",
+      ].map((path) => ({
+        path,
+        lazy: async () => ({
+          Component: (await import("@/features/discovery/pages")).DiscoveryPage,
+        }),
+      })),
       {
         path: "ocr",
         lazy: async () => ({
@@ -243,13 +265,75 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "sharing",
+        lazy: async () => ({
+          Component: (
+            await import("@/features/sharing/pages")
+          ).SharingDashboard,
+        }),
+      },
+      {
+        path: "sharing/family",
+        lazy: async () => ({
+          Component: (
+            await import("@/features/sharing/family")
+          ).FamilyPage,
+        }),
+      },
+      {
+        path: "sharing/profiles",
+        lazy: async () => ({
+          Component: (
+            await import("@/features/sharing/profiles")
+          ).FamilyProfilesPage,
+        }),
+      },
+      {
+        path: "sharing/incoming",
+        lazy: async () => ({
+          Component: (
+            await import("@/features/sharing/incoming")
+          ).IncomingSharingPage,
+        }),
+      },
+      {
+        path: "sharing/outgoing",
+        lazy: async () => ({
+          Component: (
+            await import("@/features/sharing/outgoing")
+          ).OutgoingSharingPage,
+        }),
+      },
+      {
+        path: "sharing/links",
+        lazy: async () => ({
+          Component: (
+            await import("@/features/sharing/links")
+          ).SecureLinksPage,
+        }),
+      },
+      {
+        path: "sharing/emergency",
+        lazy: async () => ({
+          Component: (
+            await import("@/features/sharing/emergency")
+          ).EmergencyAccessPage,
+        }),
+      },
+      {
         path: "profile",
         lazy: async () => ({
           Component: (await import("@/features/auth/account")).ProfilePage,
         }),
       },
       {
-        path: "security",
+          path: "admin",
+          lazy: async () => ({
+            Component: (await import("@/features/admin/page")).AdminPage,
+          }),
+        },
+        {
+          path: "security",
         lazy: async () => ({
           Component: (await import("@/features/auth/account")).SecurityPage,
         }),

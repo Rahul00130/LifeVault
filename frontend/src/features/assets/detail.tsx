@@ -425,6 +425,15 @@ export function AssetDetailPage() {
             >
               Remove warranty
             </button>
+            {record.claim_steps && record.claim_steps.length > 0 && (
+              <section className="vault-pane">
+                <h3>Claim assistant</h3>
+                <ol className="list-decimal space-y-2 pl-5">
+                  {record.claim_steps.map(step => <li key={step}>{step}</li>)}
+                </ol>
+                <p>Saving a claim keeps it in LifeVault. Contact the provider separately.</p>
+              </section>
+            )}
             <h3>New claim</h3>
             <Editor
               title="Record claim"

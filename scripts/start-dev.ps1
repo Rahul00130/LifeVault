@@ -1,11 +1,12 @@
-param([switch]$Ocr,[switch]$Reminders)
+param([switch]$Demo,[switch]$Ocr,[switch]$Reminders)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $root '.venv/Scripts/python.exe'
 if (-not (Test-Path -LiteralPath $python)) { throw 'Run scripts/setup.ps1 first.' }
 if (-not (Get-Command node.exe -ErrorAction SilentlyContinue)) { throw 'Node.js is required.' }
 [string[]]$runnerArgs = @()
-if ($Ocr) { $runnerArgs += '--ocr' }
-if ($Reminders) { $runnerArgs += '--reminders' }
-& $python (Join-Path $PSScriptRoot 'dev_runner.py') @runnerArgs
-if ($LASTEXITCODE -ne 0) { throw 'Development services stopped with an error. Check the server output and ports 5173 and 8000.' }
+if ($Demo) { $runnerArgs += '--demo' }
+if ($Ocr -and -not $Demo) { Write-Warning 'Live OCR remains disabled. Use -Demo for PDF text extraction.' }
+& $python (Join-Path $PSScriptRoot 'launch_local.py') start @runnerArgs
+if ($LASTEXITCODE -ne 0) { throw 'LifeVault could not confirm readiness. See the stage and message above.' }
+Write-Host 'Open http://127.0.0.1:5173/login'

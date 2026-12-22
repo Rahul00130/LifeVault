@@ -95,6 +95,26 @@ class EmergencyAccessGrant(Owned, Base):
         ForeignKeyConstraint(("owner_id", "document_id",), ("lifevault.documents.owner_id", "lifevault.documents.id",), ondelete="RESTRICT"),
         ForeignKeyConstraint(("grantee_id",), ("lifevault.users.id",), ondelete="RESTRICT"),
         UniqueConstraint("owner_id", "id", "grantee_id"),
+
+        ForeignKeyConstraint(
+            ("owner_id", "document_id", "version_id"),
+            (
+                "lifevault.document_versions.owner_id",
+                "lifevault.document_versions.document_id",
+                "lifevault.document_versions.id",
+            ),
+            name="fk_emergency_access_grants_version_binding",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "version_id IS NOT NULL OR revoked_at IS NOT NULL",
+            name="active_version_required",
+        ),
+        Index(
+            "ix_emergency_access_grants_version",
+            "version_id",
+        ),
+
         CheckConstraint("grantee_id <> owner_id", name="not_owner"),
         CheckConstraint("permission IN ('view', 'download')", name="permission"),
         CheckConstraint("wait_seconds >= 0", name="waiting_period"),
@@ -103,6 +123,7 @@ class EmergencyAccessGrant(Owned, Base):
     )
 
     grantee_id: Mapped[UUID] = mapped_column(Uuid)
+    version_id: Mapped[UUID | None] = mapped_column(Uuid)
     document_id: Mapped[UUID] = mapped_column(Uuid)
     permission: Mapped[str] = mapped_column(String(48), server_default="view")
     wait_seconds: Mapped[int] = mapped_column(Integer, server_default="0")

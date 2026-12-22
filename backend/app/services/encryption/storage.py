@@ -7,7 +7,7 @@ from pathlib import Path
 from uuid import UUID
 
 from app.services.storage.local import LocalObjectStore, is_redirected
-from .keys import private_directory
+from .keys import private_directories
 
 
 class EncryptedStore:
@@ -18,8 +18,8 @@ class EncryptedStore:
         self.incoming = root / "incoming-plaintext"
 
     def prepare(self):
-        for path in (self.objects.root, self.staging, self.plaintext, self.incoming):
-            private_directory(path, initialize=not path.exists())
+        paths = (self.objects.root, self.staging, self.plaintext, self.incoming)
+        private_directories([(path, not path.exists()) for path in paths])
 
     @contextmanager
     def create(self, object_id: UUID):

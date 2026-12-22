@@ -76,11 +76,21 @@ export function AccountShell() {
   useEffect(() => {
     if (preference && preference !== "system") setTheme(preference)
   }, [preference, setTheme])
+  useEffect(() => {
+    function openSearch(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "/" && !event.defaultPrevented) {
+        event.preventDefault()
+        void navigate("/app/search")
+      }
+    }
+    if (query.data) window.addEventListener("keydown", openSearch)
+    return () => window.removeEventListener("keydown", openSearch)
+  }, [navigate, query.data])
   if (query.isPending)
     return (
       <div className="lv-auth">
         <p role="status" className="lv-load">
-          Opening your vault?
+          Opening your vault…
         </p>
       </div>
     )
@@ -97,7 +107,12 @@ export function AccountShell() {
   const account = query.data
   const links = [
     ["", "Overview", House],
+    ["search", "Record search", Files],
+    ["analytics", "Analytics studio", Activity],
+    ["reports", "Report builder", Files],
     ["vault", "All documents", Files],
+    ...(account.sharing_available ? [["sharing", "Family & Sharing", ShieldCheck] as const] : []),
+    ...(account.roles.includes("administrator") ? [["admin", "Administration", ShieldCheck] as const] : []),
     ["vault/folders", "Folders", FolderTree],
     ["vault/favourites", "Favourites", Star],
     ["vault/recent", "Recent documents", Clock3],
@@ -131,10 +146,15 @@ export function AccountShell() {
             <Menu size={20} />
           </button>
           <BellMenu />
+          <Link to="/app/search" aria-label="Search private records">
+            Search
+          </Link>
           <ThemeSwitch />
           <Link className="lv-profile-link" to="/app/profile">
-            <UserRound size={17} />
-            {account.display_name}
+            <UserRound size={17} aria-hidden="true" />
+            <span className="lv-profile-name">
+              {account.display_name}
+            </span>
           </Link>
         </div>
       </header>

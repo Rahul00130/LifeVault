@@ -53,3 +53,12 @@ auth-mail/
 incoming-plaintext/
 verified-plaintext/
 document-keys/
+
+# Temporary inspection files
+/phase12-*.txt
+/*-inspection.txt
+
+# Local archives
+*.zip
+*.bak
+*.7z

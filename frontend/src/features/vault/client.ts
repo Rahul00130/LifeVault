@@ -26,6 +26,12 @@ export interface Version {
   note: string
 }
 export interface Detail extends Item {
+  insights?: {
+    category_hint: string | null
+    completeness: number
+    recommendations: string[]
+    sensitive_fields: { field: string; kinds: string[]; suggestion: string }[]
+  }
   description: string
   issuer: string
   tags: string[]
@@ -47,7 +53,9 @@ export type UploadStatus =
   | "temporarily_unavailable"
 export const activationLabel: Record<UploadStatus, string> = {
   ready: "Vault ready for uploads",
-  synthetic_ready: "Vault ready for synthetic test uploads",
+  synthetic_ready: import.meta.env.VITE_LIFEVAULT_MODE === "demo"
+    ? "Demo uploads accept only the supplied sample files."
+    : "Vault ready for synthetic test uploads",
   recovery_pending:
     "Uploads paused. Live key recovery verification is pending.",
   scanner_unavailable:
@@ -91,6 +99,7 @@ export const fileUrl = (
 export function message(error: unknown) {
   const code = error instanceof Error ? error.message : ""
   const text: Record<string, string> = {
+    demo_sample_required: "Choose a supplied demo file. Personal files are not accepted in this workspace.",
     scanner_unavailable:
       "A local malware scanner must be available before uploads can start.",
     scanner_busy: "The local scanner is busy. Retry this file shortly.",

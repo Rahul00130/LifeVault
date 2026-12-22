@@ -1,3 +1,17 @@
+> **Local hackathon release** The existing personal database was backed up and upgraded to 20261220_12. The separate synthetic demo is available. Use the [Windows local guide](LOCAL_HACKATHON.md). Earlier deployment holds below refer to the previous public deployment scope. Real uploads and live OCR remain disabled.
+
+# Release checkpoint - 20 December 2026
+
+Revision 20261220_12 is verified on disposable databases. The full backend suite passed 217 tests with five opt-in skips. Separate recovery passed through revision 12. All seven browser scenarios passed. Review [the current software and operations report](OPERATIONS_RELEASE.md) before using earlier evidence. No permanent activation was performed.
+
+> **Revision 12 update** See [administrator, sharing and release results](OPERATIONS_RELEASE.md) and the [four-migration plan](ACTIVATION_GATE.md). Earlier revision 11 results below are historical. Activation remains on hold.
+
+> **Activation held.** See the [latest regression and trust evidence](RELEASE_RECHECK.md) and [ordered activation and independent-host drill](ACTIVATION_GATE.md).
+
+> **19 December 2026** Release held. Phases 13–15 now include raster redaction, local review, staging recovery and production safeguards. See the [release runbook](RELEASE_ACCEPTANCE.md) and [test report](FINAL_ACCEPTANCE_TESTS.md).
+
+On 20 December 2026 the isolated backend regression passed 212 tests. All five opt-in checks passed separately. All six Edge scenarios passed together on the new build. Separate local PostgreSQL instances verified revision 08 recovery and upgrade through 11. Publisher trust, independent-host recovery, concurrent workload validation and operational acceptance remain outstanding.
+
 # Phase 02.6 status
 
 ## Hardening and verification
@@ -284,3 +298,39 @@ The verified dashboard includes actual versus expected commitments, spending by 
 Authenticated warm navigation reached meaningful content in a median of 291 ms across three isolated preview samples. The 3,000-row finance benchmark had a 114.4 ms median. The permanent development-server smoke took 7.45 seconds from the dashboard route to vault content. Preview and native timings reflect different conditions. First-skeleton paint and heavier document, asset and reminder workloads remain unmeasured. See the [performance report](DASHBOARD_PERFORMANCE_REPORT.md).
 
 The owner approved the local Phase 10 and 10.5 dashboard checkpoint. Normal uploads, live OCR and external SMTP remain disabled. The verified dashboard and [integration contract](DASHBOARD_INTEGRATION_CONTRACT.md) are ready for Phase 11 when authorized.
+
+## Phase 11 universal search, analytics and reporting
+
+Implemented owner-scoped universal search, local multilingual query
+interpretation, encrypted saved searches, advanced analytics, financial
+trends and professional CSV, XLSX and PDF reporting.
+
+Final disposable backend regression: 111 passed, zero failed,
+four skipped, 115 collected, in 332.34 seconds.
+
+All 14 discovery and report integrity tests passed.
+All seven health tests passed.
+TypeScript, ESLint and production build passed.
+The isolated discovery browser workflow passed, including six
+responsive widths, report downloads and privacy mode.
+
+No database migration is required for Phase 11.
+Normal uploads, live OCR and external SMTP remain disabled.
+Permanent smoke verification and local Git checkpoint remain pending.
+
+See [Phase 11 test report](PHASE_11_TEST_REPORT.md).
+
+## Phase 12 in progress
+
+The isolated family workflow passes after reference seeding. See the
+[test report and activation proposal](PHASE_12_TEST_REPORT.md).
+The clean 19 December regression completed with 197 passes, five opt-in skips
+and no failures. The sharing browser scenario passed against the isolated build.
+Permanent activation and live services remain disabled.
+
+## Phases 13–15 in progress
+
+See [intelligence and release checks](INTELLIGENCE_AND_RELEASE_CHECKS.md).
+The new owner-scoped suggestions, local scanner checks and synthetic recovery
+drill are partial milestones. Production acceptance remains open.
+

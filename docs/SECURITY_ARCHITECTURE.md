@@ -1,3 +1,5 @@
+> **Revision 12 update** See [administrator, sharing and release results](OPERATIONS_RELEASE.md) and the [four-migration plan](ACTIVATION_GATE.md). Earlier revision 11 results below are historical. Activation remains on hold.
+
 # Security architecture
 
 ## Current foundation

@@ -1,6 +1,7 @@
 """Candidate reconciliation and durable reminder occurrence generation."""
 from datetime import date, time, timedelta
 from uuid import UUID, uuid5
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
@@ -15,6 +16,31 @@ from .time_rules import civil_time, occurrences, quiet_until
 
 HORIZON = 95
 CATCHUP = timedelta(days=2)
+
+
+def proposed_rule(item, policy, now):
+    """Prefer the user's lead times and add a preparation window when useful."""
+    local = now.astimezone(ZoneInfo(item["timezone"]))
+    days = (date.fromisoformat(item["due_on"]) - local.date()).days
+    module = item["source_module"]
+    kind = item["kind"]
+    if module not in policy.enabled_modules:
+        return None, "This module is paused in notification settings."
+    if kind == "budget_threshold":
+        return None, "Budget alerts follow the recorded threshold crossing."
+    if days < 0 or (days == 0 and local.hour >= 9):
+        return None, "The scheduled time has passed. Review the record before rescheduling."
+    lead = 14 if module == "documents" or "warranty" in kind or "insurance" in kind else 3
+    offsets = {0, lead, *policy.module_offsets.get(module, [])}
+    upcoming = sorted((n for n in offsets if 0 <= n < days or
+                       (n == days and local.hour < 9)), reverse=True)
+    offsets = sorted({*upcoming[:7], 0}, reverse=True)
+    priority = item.get("priority", "normal")
+    if days <= 3 and priority in {"low", "normal"}:
+        priority = "high"
+    timing = "today" if not days else f"in {days} day{'s' if days != 1 else ''}"
+    reason = f"Due {timing}. Schedule at 09:00 in {item['timezone']} using your notification preferences."
+    return RuleOverride(offsets=offsets, priority=priority).model_dump(mode="json"), reason
 
 
 class ReminderEngine(ReminderStore):
@@ -35,19 +61,26 @@ class ReminderEngine(ReminderStore):
         return {row.id:RuleOverride.model_validate(self.unseal(row,"reminder_rule_override",row.settings_ciphertext)) for row in rows}
 
     def suggestions(self):
-        items,truncated=self.discover(now_utc().date())
+        now = now_utc()
+        with self.db() as db:
+            policy = self.preferences(db)
+        items,truncated=self.discover(now.astimezone(ZoneInfo(policy.timezone)).date())
         with self.db() as db:
             rules=self.overrides(db,items)
         selected=[]
         for item in items:
             rule=rules.get(self.override_id(item),RuleOverride())
             if not rule.dismissed:
-                selected.append({**item,"rule":rule.model_dump(mode="json"),
-                                 "reason":"LifeVault has a recorded due date or confirmed threshold for this item."})
+                proposal, reason = proposed_rule(item, policy, now)
+                selected.append({**item, "rule": rule.model_dump(mode="json"),
+                                 "proposal": proposal if rule.enabled else None, "reason": reason})
+        selected.sort(key=lambda item: (item["due_on"], item["id"]))
         return {"items":selected[:40],"truncated":truncated or len(selected)>40}
 
     def save_override(self,identifier,data):
-        items,_=self.discover(now_utc().date())
+        with self.db() as db:
+            zone = ZoneInfo(self.preferences(db).timezone)
+        items,_=self.discover(now_utc().astimezone(zone).date())
         item=next((item for item in items if item["id"]==str(identifier)),None)
         if item is None:
             raise AuthError(404,"reminder_record_unavailable")

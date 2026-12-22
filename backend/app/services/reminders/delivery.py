@@ -210,7 +210,7 @@ class Delivery(Inbox):
             else:
                 message="You have an upcoming or due item in LifeVault."
             status,reason=provider.send(recipient,subject,message)
-            self.finish(identifier,status,reason)
+            self.finish(identifier,status,reason,now)
         return True
 
     def digest(self,now=None):
@@ -245,7 +245,7 @@ class Delivery(Inbox):
                         "kind":name+"_digest","link":"/app/reminders","count":count}
                     db.add(Notification(id=identifier,owner_id=self.owner,channel_id=self.channel_id(db,code),
                         notification_type="reminder_digest",dedupe_key=identifier,delivered_at=now if code=="in_app" else None,
-                        payload_ciphertext=self.seal(identifier,"reminder_notification",item)))
+                        created_at=now, payload_ciphertext=self.seal(identifier,"reminder_notification",item)))
                     db.flush()
                     if code=="email":
                         db.add(NotificationDeliveryAttempt(owner_id=self.owner,notification_id=identifier,attempt_number=1,

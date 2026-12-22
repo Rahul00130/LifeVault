@@ -1,10 +1,13 @@
 from app.api.v1.vault import router as vault_router
+from app.api.v1.admin import router as admin_router
 from app.api.v1.ocr import router as ocr_router
 from app.api.v1.assets import router as asset_router
 from app.api.v1.finance import router as finance_router
 from app.api.v1.reminders import router as reminder_router
 from app.api.v1.dashboard import router as dashboard_router
+from app.api.v1.discovery import router as discovery_router
 import logging
+import os
 from contextlib import asynccontextmanager
 from http import HTTPStatus
 
@@ -31,17 +34,25 @@ def create_app(settings: Settings | None = None, auth_settings: AuthSettings | N
     @asynccontextmanager
     async def lifespan(app):
         try:
+            if settings.app_env == "production":
+                from app.core.production import preflight
+                from starlette.concurrency import run_in_threadpool
+                await run_in_threadpool(preflight, settings)
             yield
         finally:
             if app.state.auth_runtime:
                 app.state.auth_runtime.engine.dispose()
 
-    api = FastAPI(title=settings.app_name, version="0.3.0", debug=False, lifespan=lifespan)
+    api = FastAPI(title=settings.app_name, version="0.3.0", debug=False, lifespan=lifespan,
+                  openapi_url=None if settings.app_env == "production" else "/openapi.json")
     api.state.settings = settings
     api.state.auth_settings = auth_settings
     api.state.auth_runtime = None
     if settings.app_env == "production":
-        api.state.auth_runtime = AuthRuntime(settings, auth_settings or AuthSettings())
+        from app.core.production import validate
+        production_auth = auth_settings or AuthSettings(_env_file=None)
+        validate(settings, production_auth)
+        api.state.auth_runtime = AuthRuntime(settings, production_auth)
     api.include_router(router)
     api.include_router(auth_router)
     api.include_router(users_router)
@@ -51,6 +62,24 @@ def create_app(settings: Settings | None = None, auth_settings: AuthSettings | N
     api.include_router(finance_router)
     api.include_router(reminder_router)
     api.include_router(dashboard_router)
+    api.include_router(discovery_router)
+
+    api.include_router(admin_router)
+    if settings.local_mode == "demo":
+        from app.services.documents.demo import router as demo_router
+        api.include_router(demo_router)
+    if settings.sharing_available:
+        from app.api.v1.family import router as family_router
+        from app.api.v1.sharing import router as sharing_router
+        from app.api.v1.emergency import router as emergency_router
+        from app.api.v1.public_sharing import router as public_sharing_router
+
+        api.include_router(family_router)
+        api.include_router(sharing_router)
+        api.include_router(emergency_router)
+        if settings.public_links_available:
+            api.include_router(public_sharing_router)
+
 
     @api.exception_handler(AuthError)
     async def auth_error(request: Request, exc: AuthError) -> JSONResponse:
@@ -76,6 +105,23 @@ def create_app(settings: Settings | None = None, auth_settings: AuthSettings | N
             {"detail": "Invalid request", "request_id": request.state.request_id}, status_code=422,
         )
 
+
+    @api.middleware("http")
+    async def sharing_privacy(request: Request, call_next):
+        response = await call_next(request)
+
+        if request.url.path.startswith((
+            "/api/v1/admin/",
+            "/api/v1/family/",
+            "/api/v1/public/sharing/",
+            "/api/v1/sharing/",
+        )):
+            response.headers["Cache-Control"] = "no-store, private"
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+
+        return response
+
     @api.middleware("http")
     async def safe_errors(request: Request, call_next):
         try:
@@ -95,4 +141,4 @@ def create_app(settings: Settings | None = None, auth_settings: AuthSettings | N
     ))
 
 
-app = create_app()
+app = create_app(Settings(_env_file=None) if os.getenv("APP_ENV") == "production" else None)

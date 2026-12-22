@@ -1,3 +1,5 @@
+> **Revision 12 update** See [administrator, sharing and release results](OPERATIONS_RELEASE.md) and the [four-migration plan](ACTIVATION_GATE.md). Earlier revision 11 results below are historical. Activation remains on hold.
+
 # Database schema
 
 Revision `20261211_01` creates **64 tables** in the `lifevault` schema. The separate `alembic_version` table tracks the applied revision.

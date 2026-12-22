@@ -6,12 +6,13 @@ LifeVault provides secure account management, FastAPI operational endpoints and 
 
 ## Start on Windows
 
-Run from the repository root. Install and provision PostgreSQL as described in the [native setup](docs/DEVELOPMENT_SETUP.md). Apply migrations and seed reference data as shown in the [migration guide](docs/MIGRATION_GUIDE.md). The full launcher runs both application servers in one terminal.
+On this configured laptop, use PowerShell in the project root and open [LifeVault](http://127.0.0.1:5173) when ready. See the [local guide](docs/LOCAL_HACKATHON.md) for verification email, administrator setup and the demo walkthrough.
 
 ```powershell
-.\scripts\setup.ps1
-.\scripts\check-postgres.ps1
-.\scripts\start-dev.ps1
+.\scripts\start-dev.ps1        # Personal workspace
+.\scripts\stop-dev.ps1         # Stop before switching
+.\scripts\start-dev.ps1 -Demo  # Separate synthetic workspace
+.\scripts\demo-login.ps1       # Copy the demo password for demo@example.invalid
 ```
 
 - Welcome screen [http://127.0.0.1:5173](http://127.0.0.1:5173)

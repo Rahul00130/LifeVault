@@ -29,7 +29,7 @@ export type Asset = Entity & {
   condition: string
   location: string
   documents: Entity[]
-  warranties: Entity[]
+  warranties: (Entity & { claim_steps?: string[] })[]
   services: Entity[]
   claims: Entity[]
   maintenance: Entity[]

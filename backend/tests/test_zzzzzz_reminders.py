@@ -9,10 +9,26 @@ from app.core.database import postgres_engine
 from app.services.encryption.documents import Actor
 from app.services.reminders.delivery import CaptureProvider, Delivery, SMTPProvider
 from app.services.reminders.time_rules import civil_time, occurrence, occurrences, quiet_until
+from app.services.reminders.engine import proposed_rule
+from app.schemas.reminders import Preferences
 from app.workers.reminders import Automation
 from test_zzz_vault import browser, environment
 from test_zzzz_asset_lifecycle import created,request
 from test_zzzzz_finance import finance_app
+
+
+def test_proposed_rule_respects_local_time_and_preferences():
+    now = datetime(2026, 12, 18, 4, tzinfo=UTC)
+    item = dict(source_module="documents", timezone="Asia/Kolkata", kind="document_expiry", due_on="2027-01-10")
+    policy = Preferences(module_offsets={"documents": [4, 0]})
+    assert proposed_rule(item, policy, now)[0]["offsets"] == [14, 4, 0]
+    item["due_on"] = "2026-12-19"
+    suggestion = proposed_rule(item, policy, now)[0]
+    assert suggestion["offsets"] == [0] and suggestion["priority"] == "high"
+    item["due_on"] = "2026-12-18"
+    assert proposed_rule(item, policy, now)[0] is None
+    policy.enabled_modules = []
+    assert proposed_rule(item, policy, now - timedelta(days=2))[0] is None
 
 
 def test_smtp_classification_without_network(monkeypatch):

@@ -82,6 +82,10 @@ class DocumentVersion(Owned, Base):
         ForeignKeyConstraint(("owner_id", "document_id",), ("lifevault.documents.owner_id", "lifevault.documents.id",), ondelete="CASCADE"),
         ForeignKeyConstraint(("owner_id", "derivative_of_id",), ("lifevault.document_versions.owner_id", "lifevault.document_versions.id",), ondelete="RESTRICT"),
         UniqueConstraint("document_id", "version_number"),
+        UniqueConstraint(
+            "owner_id", "document_id", "id",
+            name="uq_document_versions_share_binding",
+        ),
         UniqueConstraint("storage_object_id"),
         CheckConstraint("scan_status IN ('unverified','clean','synthetic')", name="scan_status"),
         CheckConstraint("version_number > 0", name="version_number_positive"),

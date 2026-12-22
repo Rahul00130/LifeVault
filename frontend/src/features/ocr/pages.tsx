@@ -50,6 +50,7 @@ interface Detail extends Job {
   version_id: string
   mime: string
   pages?: {
+    sensitive?: { kind: string; count: number }[]
     number: number
     text: string
     method: string
@@ -126,6 +127,8 @@ function Source({ job, evidence }: { job: Detail; evidence: Evidence | null }) {
           {page.warnings?.map((warning) => (
             <p key={warning}>Review needed: {label(warning)}</p>
           ))}
+          {page.sensitive?.length ? <p>Review possible sensitive information on this page · {page.sensitive
+            .map(match => match.kind + " (" + match.count + ")").join(", ")}</p> : null}
           <pre className="vault-ocr-text">{page.text}</pre>
         </details>
       ))}

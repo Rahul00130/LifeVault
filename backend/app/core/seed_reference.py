@@ -50,6 +50,10 @@ def main() -> None:
     if migration_url is None:
         raise SystemExit("Configure MIGRATION_DATABASE_URL in .env.migration first.")
     url = make_url(migration_url.get_secret_value())
+    seed(url)
+
+
+def seed(url, verify=None) -> None:
     if url.username != "lifevault_migrator" or not url.database or not (
         url.database == "lifevault" or url.database.startswith("lifevault_test_")
     ):
@@ -57,6 +61,8 @@ def main() -> None:
     engine = postgres_engine(url)
     try:
         with engine.begin() as connection:
+            if verify is not None:
+                verify(connection, url)
             allowed = connection.scalar(text("""
                 SELECT current_user = 'lifevault_migrator'
                    AND current_database() = :database

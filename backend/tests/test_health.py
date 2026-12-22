@@ -23,7 +23,10 @@ def test_health_and_headers():
 
 
 def test_native_readiness_requires_postgres_and_checks_storage(tmp_path):
-    response = client(local_storage_root=tmp_path).get("/api/v1/ready")
+    response = client(
+        local_storage_root=tmp_path,
+        document_key_root=None,
+    ).get("/api/v1/ready")
     assert response.status_code == 503
     assert response.json() == {
         "status": "unavailable",
@@ -36,6 +39,7 @@ def test_native_reports_postgres_failure(tmp_path):
     api = client(
         database_url="postgresql+psycopg://test@127.0.0.1:1/test",
         local_storage_root=tmp_path,
+        document_key_root=None,
     )
     response = api.get("/api/v1/ready")
     assert response.status_code == 503

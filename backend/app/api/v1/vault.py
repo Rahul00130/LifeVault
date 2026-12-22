@@ -14,11 +14,12 @@ from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
 
 from app.api.v1.auth import csrf_guard, current, ip, runtime
-from app.schemas.vault import Bulk, Details, FolderInput, NameInput, Upload
+from app.schemas.vault import Bulk, Details, FolderInput, NameInput, RedactionPlan, Upload
 from app.services.auth.store import AuthError
 from app.services.documents.upload import ClamAV, SyntheticScanner, image_preview, receive
 from app.services.documents.vault import Vault
-from app.services.documents.pdf import process_pdf
+from app.services.documents.insights import sensitive_counts
+from app.services.documents.pdf import process_pdf, redact_pdf
 from app.services.documents.activation import upload_status
 from app.services.encryption.documents import Actor, EncryptedDocuments
 from app.services.encryption.engine import AccessDenied, EncryptionError
@@ -106,6 +107,9 @@ async def upload(request: Request, context=Depends(services), rt=Depends(runtime
         raise AuthError(503, "vault_upload_disabled")
     scanner = (SyntheticScanner() if status == "synthetic_ready" else
                ClamAV(settings.vault_clamav_executable, settings.vault_clamav_database))
+    if settings.local_mode == "demo":
+        from app.services.documents.demo import DemoAdmission
+        scanner = DemoAdmission()
     await anyio.to_thread.run_sync(rt.limits.consume, "vault_upload", ip(request), str(actor.user_id))
     try:
         async with receive(request, vault.encrypted.store.incoming, settings.vault_max_file_bytes) as received:
@@ -248,6 +252,33 @@ def download(document_id: UUID, version_id: UUID, context=Depends(services)):
         raise
 
 
+@router.post("/documents/{document_id}/category-suggestion/{code}")
+def apply_category(document_id: UUID, code: Literal["invoice", "insurance", "warranty", "identity",
+                                                    "medical", "finance", "education"], context=Depends(services)):
+    actor, vault = context
+    return vault.apply_category(actor, document_id, code)
+
+
+@router.get("/documents/{document_id}/versions/{version_id}/sensitive-text")
+def sensitive_text(document_id: UUID, version_id: UUID, context=Depends(services)):
+    actor, vault = context
+    version = vault.get_version(actor, document_id, version_id)
+    require_scan(vault, version)
+    if version["mime"] != "text/plain":
+        raise AuthError(415, "text_required")
+    if not PREVIEW_SLOTS.acquire(blocking=False):
+        raise AuthError(429, "vault_previews_busy", 5)
+    try:
+        with vault.encrypted.open(actor, document_id, version_id) as source:
+            content = source.read(1024 * 1024 + 1)
+        return {"partial": len(content) > 1024 * 1024,
+                "findings": sensitive_counts(content[:1024 * 1024].decode("utf-8-sig", errors="replace"))}
+    except EncryptionError as exc:
+        raise error(exc) from None
+    finally:
+        PREVIEW_SLOTS.release()
+
+
 @router.get("/documents/{document_id}/versions/{version_id}/preview")
 def preview(document_id: UUID, version_id: UUID, page: int = Query(1, ge=1, le=12), context=Depends(services)):
     actor, vault = context
@@ -270,6 +301,46 @@ def preview(document_id: UUID, version_id: UUID, page: int = Query(1, ge=1, le=1
         raise error(exc) from None
     finally:
         PREVIEW_SLOTS.release()
+
+
+def redaction_response(context, document_id, version_id, *, page=None, plan=None):
+    actor, vault = context
+    version = vault.get_version(actor, document_id, version_id)
+    require_scan(vault, version)
+    if version["mime"] != "application/pdf":
+        raise AuthError(415, "pdf_required")
+    if not PREVIEW_SLOTS.acquire(blocking=False):
+        raise AuthError(429, "vault_previews_busy", 5)
+    try:
+        with vault.encrypted.open(actor, document_id, version_id) as source:
+            if plan is None:
+                if page is None:
+                    return Response(process_pdf(source, "page-count"), media_type="application/json", headers=PRIVATE)
+                return Response(process_pdf(source, "preview", page - 1), media_type="image/png", headers=PRIVATE)
+            data = redact_pdf(source, plan)
+        require_scan(vault, vault.get_version(actor, document_id, version_id))
+        with vault.sessions.begin() as db:
+            vault.event(db, actor, document_id, "document_redacted_export")
+        return Response(data, media_type="application/pdf", headers={
+            **PRIVATE, "Content-Disposition": 'attachment; filename="redacted.pdf"',
+        })
+    except EncryptionError as exc:
+        raise error(exc) from None
+    except (ValueError, OSError, subprocess.TimeoutExpired):
+        raise AuthError(422, "redaction_unavailable") from None
+    finally:
+        PREVIEW_SLOTS.release()
+
+
+@router.get("/documents/{document_id}/versions/{version_id}/redaction")
+def redaction_preview(document_id: UUID, version_id: UUID, page: int | None = Query(None, ge=1, le=100),
+                      context=Depends(services)):
+    return redaction_response(context, document_id, version_id, page=page)
+
+
+@router.post("/documents/{document_id}/versions/{version_id}/redaction")
+def redaction_export(document_id: UUID, version_id: UUID, plan: RedactionPlan, context=Depends(services)):
+    return redaction_response(context, document_id, version_id, plan=plan)
 
 
 @router.post("/documents/{document_id}/versions/{version_id}/restore", status_code=201)

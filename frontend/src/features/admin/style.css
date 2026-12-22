@@ -1,0 +1,97 @@
+.lv-ops {
+  display: grid;
+  gap: 1.2rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lv-ops .lv-panel,
+.lv-ops dialog {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+.lv-ops aside {
+  border-inline-start: 4px solid #ec4899;
+}
+.lv-ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+.lv-ops :is(header, h2, button, form, footer),
+.lv-ops-row,
+.lv-ops dl div {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.lv-ops header,
+.lv-ops-row,
+.lv-ops dl div {
+  justify-content: space-between;
+}
+.lv-ops h2 {
+  font-size: 1.08rem;
+  margin: 0 0 0.75rem;
+}
+.lv-ops h2 svg {
+  color: #ec4899;
+  width: 1.2rem;
+}
+.lv-ops-row,
+.lv-ops dl div {
+  padding-block: 0.65rem;
+  border-top: 1px solid #ec489933;
+}
+.lv-ops dd {
+  font-weight: 650;
+  margin: 0;
+}
+.lv-ops input {
+  min-width: 0;
+  flex: 1 1 15rem;
+  border: 1px solid currentColor;
+  border-radius: 0.8rem;
+  padding: 0.65rem;
+  color: inherit;
+  background: transparent;
+}
+.lv-ops button {
+  background: linear-gradient(115deg, #be185d, #581c87);
+  border: 0;
+  color: white;
+  border-radius: 0.85rem;
+  font-weight: 600;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+}
+.lv-ops button:hover {
+  box-shadow: 0 4px 18px #ec489950;
+}
+.lv-ops button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.lv-ops :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.lv-ops dialog {
+  margin: auto;
+  max-width: min(28rem, 92vw);
+  border-radius: 1.4rem;
+  background: #fff0f6;
+  color: #180c24;
+  border: 1px solid #fbcfe8;
+}
+.lv-ops dialog::backdrop {
+  background: #180c248c;
+  backdrop-filter: blur(4px);
+}
+.lv-ops footer {
+  margin-top: 1rem;
+  justify-content: flex-end;
+}
+.lv-ops dialog p {
+  margin: 0.85rem 0;
+}

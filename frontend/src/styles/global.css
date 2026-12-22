@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+.demo-ribbon {
+  position: relative;
+  z-index: 5;
+  background: linear-gradient(115deg,#581c87,#be185d);
+  color: white;
+  padding: .45rem 1rem;
+  font-size: .84rem;
+  text-align: center;
+}
+.demo-ribbon a { color: white; text-decoration: underline; text-underline-offset: .18rem; }
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

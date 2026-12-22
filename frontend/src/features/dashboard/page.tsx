@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate, useOutletContext } from "react-router"
 import { read, type Account, write } from "@/services/auth"
 import { DashboardNotifications } from "@/features/reminders/notifications"
+import { Suggestions } from "@/features/reminders/suggestions"
 import {
   ActivityWidget,
   AgendaWidget,
@@ -56,6 +57,9 @@ type Summary = {
   live_ocr_enabled: boolean
 }
 const routes = {
+  search: ["Universal record search", "/app/search"],
+  analytics: ["Analytics studio", "/app/analytics"],
+  reports: ["Report builder", "/app/reports"],
   asset: ["Add asset", "/app/assets/new"],
   warranty: ["Manage warranties", "/app/warranties"],
   insurance: ["Add insurance policy", "/app/insurance"],
@@ -308,6 +312,7 @@ export function DashboardPage() {
         </section>
       ) : (
         <>
+          <Suggestions compact />
           <details className="finance-card">
             <summary>Quick actions</summary>
             <nav className="finance-nav" aria-label="Quick actions">

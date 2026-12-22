@@ -67,6 +67,9 @@ def test_full_asset_lifecycle(environment):
     assert request(stranger, "POST", claim_path, {"issue": "foreign"}).status_code == 404
     claim = created(request(owner, "POST", claim_path, {"issue": "Synthetic issue"}))
     assert claim["status"] == "draft" and claim["checklist"][0]["complete"]
+    detail = created(request(owner, "GET", path))
+    steps = next(w["claim_steps"] for w in detail["warranties"] if w["id"] == warranty["id"])
+    assert any("existing draft" in step for step in steps)
     service_path = path + "/services"
     assert request(stranger, "POST", service_path, {"kind": "repair", "provider": "no", "serviced_on": "2025-01-01"}).status_code == 404
     created(request(owner, "POST", service_path, {"kind": "repair", "provider": "Fixture center", "serviced_on": "2025-01-01", "total": "20", "currency": "USD"}))

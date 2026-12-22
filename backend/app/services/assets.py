@@ -18,6 +18,7 @@ from app.services.auth.store import AuthError
 from app.services.encryption.documents import utcnow
 from app.services.ocr.contracts import VerifiedHandoff
 from app.services.ocr.jobs import Jobs
+from app.services.warranties.assistant import claim_steps
 
 SEARCH_LIMIT = 300
 TERMINAL = {"sold", "donated", "disposed", "retired"}
@@ -463,6 +464,8 @@ class Assets:
             asset["claims"] = [self.claim(c) for c in db.scalars(select(WarrantyClaim).where(
                 WarrantyClaim.owner_id == self.owner, WarrantyClaim.warranty_id.in_(warranty_ids),
             ).order_by(WarrantyClaim.created_at.desc()).limit(100))]
+            for warranty in asset["warranties"]:
+                warranty["claim_steps"] = claim_steps(asset, warranty, today)
             asset["timeline"] = self.timeline(db, row.id)
             asset["record_checks"] = [label for label, missing in (
                 ("Add purchase details", not row.purchased_on or row.purchase_price is None),

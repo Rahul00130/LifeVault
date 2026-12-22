@@ -65,7 +65,7 @@ class Inbox(ReminderEngine):
             return {"items":output,"truncated":len(rows)>250,"timezone":zone.key}
 
     def inbox_query(self,db):
-        return (Notification.owner_id==self.owner,Notification.notification_type.in_(("reminder","reminder_digest")),
+        return (Notification.owner_id==self.owner,Notification.notification_type.in_(("reminder","reminder_digest","sharing_event")),
             Notification.channel_id==self.channel_id(db,"in_app"))
 
     def visible(self):
@@ -108,7 +108,7 @@ class Inbox(ReminderEngine):
             return self.occurrence_action(occurrence_id,action,until)
         with self.db.begin() as db:
             row=self.own(db,Notification,identifier,lock=True)
-            if row.channel_id!=self.channel_id(db,"in_app") or row.notification_type not in ("reminder","reminder_digest"):
+            if row.channel_id!=self.channel_id(db,"in_app") or row.notification_type not in ("reminder","reminder_digest","sharing_event"):
                 raise AuthError(404,"reminder_record_unavailable")
             if action in ("read","unread"):
                 row.read_at=now_utc() if action=="read" else None

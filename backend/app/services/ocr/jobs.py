@@ -13,6 +13,7 @@ from app.models.documents import Document, DocumentVersion, OCRCorrection, OCRJo
 from app.models.reminders import BackgroundJob, JobExecution
 from app.services.auth.store import AuthError, audit
 from app.services.documents.activation import upload_status
+from app.services.documents.insights import sensitive_counts
 from app.services.encryption.documents import Actor, authenticate, utcnow
 from app.services.encryption.engine import AccessDenied, EncryptionError, IntegrityError
 
@@ -152,6 +153,8 @@ class Jobs:
             response["mime"] = version.mime_type if version else None
             if result:
                 response["pages"] = self.payload(row.owner_id, result.id, "ocr_pages", result.extracted_text_ciphertext, decrypt=True)
+                for page in response["pages"]:
+                    page["sensitive"] = sensitive_counts(page["text"])
                 response["extraction"] = self.payload(row.owner_id, result.id, "ocr_fields", result.structured_data_ciphertext, decrypt=True)
                 correction = db.scalar(select(OCRCorrection).where(
                     OCRCorrection.owner_id == row.owner_id, OCRCorrection.result_id == result.id,

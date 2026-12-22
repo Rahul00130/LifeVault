@@ -1,3 +1,7 @@
+> **Local hackathon release** The existing personal database was backed up and upgraded to 20261220_12. The separate synthetic demo is available. Use the [Windows local guide](LOCAL_HACKATHON.md). Earlier deployment holds below refer to the previous public deployment scope. Real uploads and live OCR remain disabled.
+
+> **Revision 12 update** See [administrator, sharing and release results](OPERATIONS_RELEASE.md) and the [four-migration plan](ACTIVATION_GATE.md). Earlier revision 11 results below are historical. Activation remains on hold.
+
 # Native Windows development
 
 Use Windows PowerShell in VS Code, Node.js 22.12+ on the 22 line or Node.js 24+, Python 3.12 or 3.14, and a locally installed supported PostgreSQL version. PostgreSQL 17 is the verified baseline. Python 3.14 works for the current foundation. Keep Python 3.12 alongside it if a later PaddleOCR backend needs it. Git CLI is useful for normal version control. Docker, WSL, Redis, Celery and MinIO are optional deployment tooling.

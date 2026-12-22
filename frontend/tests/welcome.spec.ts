@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 test("connects to the live API and persists the theme", async ({ page }) => {
-  const response = page.waitForResponse("http://127.0.0.1:8000/api/v1/health")
+  const response = page.waitForResponse("/api/v1/health")
   await page.goto("/")
   expect((await response).ok()).toBeTruthy()
   await expect(page.getByRole("status")).toHaveText("API connected")
@@ -15,7 +15,7 @@ test("connects to the live API and persists the theme", async ({ page }) => {
 test("shows a failed request and retries against the live API", async ({
   page,
 }) => {
-  const url = "http://127.0.0.1:8000/api/v1/health"
+  const url = "/api/v1/health"
   await page.route(url, (route) => route.abort())
   await page.goto("/")
   await expect(page.getByRole("status")).toHaveText("API disconnected")

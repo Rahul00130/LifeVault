@@ -1,3 +1,9 @@
+> **Revision 12 update** See [administrator, sharing and release results](OPERATIONS_RELEASE.md) and the [four-migration plan](ACTIVATION_GATE.md). Earlier revision 11 results below are historical. Activation remains on hold.
+
+> **Activation held.** See the [latest regression and trust evidence](RELEASE_RECHECK.md) and [ordered activation and independent-host drill](ACTIVATION_GATE.md).
+
+> **19 December 2026** English and Hindi synthetic checks passed. The executable trust check remains unresolved. Keep live processing off. See the [release runbook](RELEASE_ACCEPTANCE.md) and [test report](FINAL_ACCEPTANCE_TESTS.md).
+
 # Windows OCR setup
 
 Run these from the LifeVault root in separate PowerShell terminals after bringing the database to the current Alembic revision.

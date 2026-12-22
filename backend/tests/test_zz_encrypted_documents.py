@@ -4,7 +4,8 @@ import os
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import make_url, select
+from rotation_fixture import isolated_rotation_database
+from sqlalchemy import select
 
 from app.core.database import postgres_engine, runtime_sessions
 from app.models.documents import Document, DocumentVersion, DocumentVersionKey
@@ -18,8 +19,8 @@ from app.services.encryption.storage import EncryptedStore
 
 @pytest.mark.skipif(os.name != "nt" or os.getenv("LIFEVAULT_SCHEMA_TEST") != "1",
                     reason="Requires disposable PostgreSQL and Windows DPAPI")
-def test_owned_publication_recovery_and_rotation(tmp_path, monkeypatch, caplog):
-    url = make_url(os.environ["DATABASE_URL"])
+def test_owned_publication_recovery_and_rotation(tmp_path, monkeypatch, caplog, isolated_rotation_database):
+    url = isolated_rotation_database
     assert url.database and url.database.startswith("lifevault_test_") and url.username == "lifevault_app"
     engine = postgres_engine(url, pooled=True)
     sessions = runtime_sessions(engine)

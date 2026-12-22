@@ -16,6 +16,7 @@ from app.services.encryption.documents import authenticate, utcnow
 from app.services.encryption.engine import EncryptionError, HEADER, TAG_SIZE
 from .upload import Verdict, inspect_format
 from .activation import upload_status
+from .insights import category_hint, metadata_insights
 
 MAX_SEARCH = 500
 MAX_FOLDERS = 200
@@ -240,11 +241,27 @@ class Vault:
             result["tags"] = list(db.scalars(select(DocumentTag.tag_id).where(
                 DocumentTag.owner_id == actor.user_id, DocumentTag.document_id == identifier)))
             result["versions"] = [self.version_data(actor, v) for v in versions]
+            result["insights"] = metadata_insights(result, utcnow().date())
             result["activity"] = [{"event": entry.event_code, "at": entry.created_at} for entry in db.scalars(
                 select(AuditLog).where(AuditLog.actor_id == actor.user_id, AuditLog.resource_kind == "document",
                 AuditLog.resource_id == identifier).order_by(AuditLog.created_at.desc()).limit(30))]
             self.event(db, actor, identifier, "document_viewed")
             return result
+
+    def apply_category(self, actor, identifier, code):
+        with self.owner_operation(actor), self.sessions.begin() as db:
+            authenticate(db, actor)
+            row = self.document(db, actor, identifier, lock=True)
+            title = self.decode(actor, row.id, "title", row.title_ciphertext)
+            if row.category_id is not None or category_hint(title) != code:
+                raise AuthError(409, "category_suggestion_changed")
+            category = db.scalar(select(Category.id).where(Category.code == code))
+            if category is None:
+                raise AuthError(409, "category_unavailable")
+            row.category_id = category
+            row.updated_at = utcnow()
+            self.event(db, actor, identifier, "document_category_applied")
+            return {"category_id": category}
 
     def edit(self, actor, identifier, data):
         with self.owner_operation(actor), self.sessions.begin() as db:
@@ -348,7 +365,62 @@ class Vault:
                 authenticate(db, actor)
                 row = self.document(db, actor, identifier, trash=action in {"restore", "purge"}, lock=True)
                 if action == "trash":
-                    row.deleted_at = utcnow()
+                    from sqlalchemy import update
+                    from app.models.sharing import (
+                        DocumentAccessGrant,
+                        SharedLink,
+                    )
+
+                    timestamp = utcnow()
+                    row.deleted_at = timestamp
+
+                    for model in (
+                        DocumentAccessGrant,
+                        SharedLink,
+                    ):
+                        db.execute(
+                            update(model).where(
+                                model.owner_id == actor.user_id,
+                                model.document_id == identifier,
+                                model.revoked_at.is_(None),
+                            ).values(revoked_at=timestamp)
+                        )
+
+                    from app.models.operations import (
+                        EmergencyAccessGrant,
+                        EmergencyAccessRequest,
+                    )
+
+                    emergency_grant_ids = select(
+                        EmergencyAccessGrant.id
+                    ).where(
+                        EmergencyAccessGrant.owner_id == actor.user_id,
+                        EmergencyAccessGrant.document_id == identifier,
+                    )
+
+                    db.execute(
+                        update(EmergencyAccessGrant).where(
+                            EmergencyAccessGrant.owner_id == actor.user_id,
+                            EmergencyAccessGrant.document_id == identifier,
+                            EmergencyAccessGrant.revoked_at.is_(None),
+                        ).values(revoked_at=timestamp)
+                    )
+
+                    db.execute(
+                        update(EmergencyAccessRequest).where(
+                            EmergencyAccessRequest.owner_id == actor.user_id,
+                            EmergencyAccessRequest.grant_id.in_(
+                                emergency_grant_ids
+                            ),
+                            EmergencyAccessRequest.status.in_(
+                                ["pending", "approved"]
+                            ),
+                        ).values(
+                            status="revoked",
+                            revoked_at=timestamp,
+                        )
+                    )
+
                 elif action == "restore":
                     row.deleted_at = None
                     if row.folder_id:

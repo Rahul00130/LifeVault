@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { read, write } from "@/services/auth"
+import { Link } from "react-router"
 
 type Rule = {
   offsets: number[] | null
@@ -14,6 +15,8 @@ type Candidate = {
   source_module: string
   reason: string
   rule: Rule
+  proposal: Rule | null
+  record_id: string
 }
 const key = ["private", "reminders", "suggestions"]
 
@@ -47,6 +50,18 @@ function RuleEditor({ candidate }: { candidate: Candidate }) {
         }}
       >
         <p>{candidate.reason}</p>
+        {candidate.source_module === "documents" && (
+          <Link to={"/app/vault/documents/" + candidate.record_id}>Review document</Link>
+        )}
+        {candidate.proposal && <div className="space-y-2">
+          <p>Suggested alerts · {candidate.proposal.offsets?.map(days =>
+            days === 0 ? "Due date" : days + (days === 1 ? " day before" : " days before")
+          ).join(", ")} · {candidate.proposal.priority} priority</p>
+          <button type="button" className="lv-secondary" disabled={update.isPending}
+            onClick={() => { if (candidate.proposal) update.mutate(candidate.proposal) }}>
+            Apply suggested schedule
+          </button>
+        </div>}
         <label>
           Override offsets
           <input
@@ -87,7 +102,7 @@ function RuleEditor({ candidate }: { candidate: Candidate }) {
     </details>
   )
 }
-export function Suggestions() {
+export function Suggestions({ compact = false }: { compact?: boolean }) {
   const query = useQuery({
     queryKey: key,
     queryFn: ({ signal }) =>
@@ -107,10 +122,11 @@ export function Suggestions() {
         </p>
       )}
       {query.data?.items.length === 0 && <p>No eligible source suggestions.</p>}
-      {query.data?.items.map((candidate) => (
-        <RuleEditor key={candidate.id} candidate={candidate} />
+      {query.data?.items.slice(0, compact ? 3 : 40).map((candidate) => (
+        <RuleEditor key={candidate.id + JSON.stringify(candidate.rule)} candidate={candidate} />
       ))}
-      {query.data?.truncated && (
+      {compact && <Link to="/app/reminders">Open reminders</Link>}
+      {!compact && query.data?.truncated && (
         <p>Only the first 40 eligible suggestions are shown.</p>
       )}
     </div>
